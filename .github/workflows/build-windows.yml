@@ -1,0 +1,40 @@
+name: Build Gepersonaliseerde Valentina (Windows)
+
+on:
+  push:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Qt 6 & MinGW Compiler installeren
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_mingw'
+          install-deps: 'true'
+
+      - name: Valentina Compileren
+        run: |
+          mkdir build
+          cd build
+          qmake ../Valentina.pro CONFIG+=release
+          mingw32-make -j4
+
+      - name: Windows Installatiepakket inpakken
+        run: |
+          windeployqt build/src/app/valentina/bin/valentina.exe
+          Compress-Archive -Path build/src/app/valentina/bin/* -DestinationPath Valentina-Schoolmethode-Windows.zip
+
+      - name: Downloadbaar bestand klaarzetten
+        uses: actions/upload-artifact@v4
+        with:
+          name: Valentina-Schoolmethode-Windows
+          path: Valentina-Schoolmethode-Windows.zip

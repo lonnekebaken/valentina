@@ -342,7 +342,7 @@ jobs:
         shell: bash
         run: qbs build -p ValentinaSetup ${{ env.COMMON_QBS_ARGS }}
 
-            - name: Kopieer schoolmethode sjablonen & maak downloadbaar
+      - name: Kopieer schoolmethode sjablonen & maak downloadbaar
         shell: pwsh
         env:
           VALENTINA_BUILD_FOLDER: ${{ runner.temp }}\build

@@ -6946,7 +6946,8 @@ void MainWindow::CreateActions()
     connect(ui->actionEditCurrentWatermark, &QAction::triggered, this, &MainWindow::EditCurrentWatermark);
     connect(ui->actionLoadWatermark, &QAction::triggered, this, &MainWindow::LoadWatermark);
     connect(ui->actionRemoveWatermark, &QAction::triggered, this, &MainWindow::RemoveWatermark);
-    // === CUSTOM SCHOOLMETHODE WERKBALK (MODEL 1: ROKKEN) ===
+
+            // === CUSTOM SCHOOLMETHODE WERKBALK (MODEL 1: ROKKEN) ===
     QToolBar *schoolRokToolBar = addToolBar(tr("Schoolmethode: Rokken"));
     schoolRokToolBar->setObjectName("SchoolRokToolBar");
 
@@ -7007,35 +7008,7 @@ void MainWindow::CreateActions()
         }
     });
 
-    QAction *actGerendeRok = schoolRokToolBar->addAction(tr("2. Gérende Rok"));
-    actGerendeRok->setToolTip(tr("Open schaalbare gérende rok (met instelbare zoomwijdte D1-D3)"));
-    connect(actGerendeRok, &QAction::triggered, this, [openSchoolRok]() {
-        openSchoolRok("02_gerende_rok.val");
-    });
-
-    QAction *actHalveCirkel = schoolRokToolBar->addAction(tr("3. Halve Cirkelrok"));
-    actHalveCirkel->setToolTip(tr("Open schaalbare halve cirkelrok (straal 1/3 TW - 2 cm)"));
-    connect(actHalveCirkel, &QAction::triggered, this, [openSchoolRok]() {
-        openSchoolRok("03_halve_cirkelrok.val");
-    });
-
-    QAction *actHeleCirkel = schoolRokToolBar->addAction(tr("4. Hele Cirkelrok"));
-    actHeleCirkel->setToolTip(tr("Open schaalbare hele cirkelrok (straal 1/6 TW - 1 cm)"));
-    connect(actHeleCirkel, &QAction::triggered, this, [openSchoolRok]() {
-        openSchoolRok("04_hele_cirkelrok.val");
-    });
-
-    schoolRokToolBar->addSeparator();
-
-    QAction *actKlantMaten = schoolRokToolBar->addAction(tr("Klantmaten Openen"));
-    actKlantMaten->setToolTip(tr("Open het maattabel-venster om TW, HW, Hh, Vl, Al en Zl van de klant aan te passen"));
-    connect(actKlantMaten, &QAction::triggered, this, [this]() {
-        if (ui->actionEditCurrentTable != nullptr)
-        {
-            ui->actionEditCurrentTable->trigger();
-        }
-    });
-}
+    }
 
 //---------------------------------------------------------------------------------------------------------------------
 void MainWindow::InitAutoSave()

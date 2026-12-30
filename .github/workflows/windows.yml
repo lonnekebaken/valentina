@@ -219,15 +219,6 @@ jobs:
           # The key ensures we get a new download if the URL changes
           key: simplysign-msi-${{ env.SIMPLYSIGN_URL }}
 
-      - name: Setup Certum SimplySign environment
-        if: ${{ matrix.qt.sign == true }}
-        uses: dismine/windows-app-signing-setup-action@v1
-        with:
-          certum-username: ${{ secrets.CERTUM_USERNAME }}
-          certum-otp-uri: ${{ secrets.CERTUM_OTP_URI }}
-          certum-key-id: ${{ secrets.CERTUM_KEY_ID }}
-          simplysign-url: ${{ env.SIMPLYSIGN_URL }}
-
       - name: Add SignTool to PATH
         if: ${{ matrix.qt.sign == true }}
         shell: pwsh

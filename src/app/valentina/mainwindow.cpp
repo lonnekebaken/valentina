@@ -6951,11 +6951,12 @@ void MainWindow::CreateActions()
     schoolRokToolBar->setObjectName("SchoolRokToolBar");
 
     auto openSchoolRok = [this](const QString &templateName) {
+        const QString appPath = QCoreApplication::applicationFilePath();
         const QString baseDir = QCoreApplication::applicationDirPath() + "/templates/schoolmethode/";
         const QString valPath = baseDir + templateName;
         if (QFile::exists(valPath))
         {
-            LoadFile(valPath);
+            QProcess::startDetached(appPath, QStringList() << valPath);
         }
         else
         {
@@ -6968,6 +6969,42 @@ void MainWindow::CreateActions()
     actBasisRok->setToolTip(tr("Open schaalbare rechte basisrok (automatisch 1 of 2 suçons AR bij hoog surplus)"));
     connect(actBasisRok, &QAction::triggered, this, [openSchoolRok]() {
         openSchoolRok("01_rechte_basisrok.val");
+    });
+
+    QAction *actGerendeRok = schoolRokToolBar->addAction(tr("2. Gérende Rok"));
+    actGerendeRok->setToolTip(tr("Open schaalbare gérende rok (met instelbare zoomwijdte D1-D3)"));
+    connect(actGerendeRok, &QAction::triggered, this, [openSchoolRok]() {
+        openSchoolRok("02_gerende_rok.val");
+    });
+
+    QAction *actHalveCirkel = schoolRokToolBar->addAction(tr("3. Halve Cirkelrok"));
+    actHalveCirkel->setToolTip(tr("Open schaalbare halve cirkelrok (straal 1/3 TW - 2 cm)"));
+    connect(actHalveCirkel, &QAction::triggered, this, [openSchoolRok]() {
+        openSchoolRok("03_halve_cirkelrok.val");
+    });
+
+    QAction *actHeleCirkel = schoolRokToolBar->addAction(tr("4. Hele Cirkelrok"));
+    actHeleCirkel->setToolTip(tr("Open schaalbare hele cirkelrok (straal 1/6 TW - 1 cm)"));
+    connect(actHeleCirkel, &QAction::triggered, this, [openSchoolRok]() {
+        openSchoolRok("04_hele_cirkelrok.val");
+    });
+
+    schoolRokToolBar->addSeparator();
+
+    QAction *actKlantMaten = schoolRokToolBar->addAction(tr("Klantmaten Openen"));
+    actKlantMaten->setToolTip(tr("Open het maattabel-venster (Tape) om TW, HW, Hh, Vl, Al en Zl van de klant aan te passen"));
+    connect(actKlantMaten, &QAction::triggered, this, [this]() {
+        const QString tapePath = QCoreApplication::applicationDirPath() + "/tape.exe";
+        const QString vitPath = QCoreApplication::applicationDirPath() + "/templates/schoolmethode/klant_maten_rok.vit";
+        if (QFile::exists(tapePath) && QFile::exists(vitPath))
+        {
+            QProcess::startDetached(tapePath, QStringList() << vitPath);
+        }
+        else
+        {
+            QMessageBox::information(this, tr("Klantmaten"),
+                                     tr("Open in Tape het bestand: %1").arg(vitPath));
+        }
     });
 
     QAction *actGerendeRok = schoolRokToolBar->addAction(tr("2. Gérende Rok"));

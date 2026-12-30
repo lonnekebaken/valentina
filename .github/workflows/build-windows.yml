@@ -28,8 +28,10 @@ jobs:
           qmake ../Valentina.pro CONFIG+=release
           mingw32-make -j4
 
-      - name: Windows Installatiepakket inpakken
+            - name: Windows Installatiepakket inpakken
         run: |
+          mkdir build\src\app\valentina\bin\templates\schoolmethode
+          copy share\templates\schoolmethode\* build\src\app\valentina\bin\templates\schoolmethode\
           windeployqt build/src/app/valentina/bin/valentina.exe
           Compress-Archive -Path build/src/app/valentina/bin/* -DestinationPath Valentina-Schoolmethode-Windows.zip
 

@@ -342,6 +342,21 @@ jobs:
         shell: bash
         run: qbs build -p ValentinaSetup ${{ env.COMMON_QBS_ARGS }}
 
+            - name: Kopieer schoolmethode sjablonen & maak downloadbaar
+        shell: pwsh
+        env:
+          VALENTINA_BUILD_FOLDER: ${{ runner.temp }}\build
+        run: |
+          $TargetDir = "$env:VALENTINA_BUILD_FOLDER\release\install-root\valentina\templates\schoolmethode"
+          New-Item -ItemType Directory -Force -Path $TargetDir
+          Copy-Item -Path "share\templates\schoolmethode\*" -Destination $TargetDir -Force
+
+      - name: Downloadbare Windows-versie klaarzetten
+        uses: actions/upload-artifact@v4
+        with:
+          name: Valentina-Schoolmethode-Windows
+          path: ${{ runner.temp }}\build\release\install-root\valentina\
+
       - name: Deploy
         if: github.event_name != 'pull_request' && env.DEPLOY == 'true'
         shell: pwsh

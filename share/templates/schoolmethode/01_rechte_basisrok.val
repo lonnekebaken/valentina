@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern>
+    <version>0.9.0</version>
+    <unit>cm</unit>
+    <description>Rechte Basisrok - Schoolmethode (Auto 1 of 2 sucons)</description>
+    <notes>Geparametriseerd volgens pagina 102-120. Schakelt bij surplus > 11.5 cm automatisch over op 2 sucons in AR.</notes>
+    <measurements>klant_maten_rok.vit</measurements>
+    <increments>
+        <increment name="#HeupBreedte" formula="(@HW / 2) + 1" description="Afstand D - D1"/>
+        <increment name="#ZijnaadPos" formula="(#HeupBreedte / 2) - 1" description="Afstand D - D2"/>
+        <increment name="#BenodigdeTaille" formula="(@TW / 2) + 0.5" description="Afstand C - X"/>
+        <increment name="#Surplus" formula="#HeupBreedte - #BenodigdeTaille" description="Afstand X - C1"/>
+        <increment name="#HoogSurplus" formula="if(#Surplus > 11.5, 1, 0)" description="1 = 2 sucons AR, 0 = 1 sucon AR"/>
+        <increment name="#SuconVR" formula="2.0" description="Uitname buiksucon VR (max 2 cm)"/>
+        <increment name="#SuconAR1" formula="3.5" description="Uitname 1e zitvlaksucon AR (max 3.5 cm)"/>
+        <increment name="#HeupUitnameTot" formula="if(#HoogSurplus == 1, 6.0, #Surplus - (#SuconVR + #SuconAR1))" description="Totale zijnaad-inname"/>
+        <increment name="#HeupUitnameVR" formula="(#HeupUitnameTot / 2) + 0.5" description="Zijnaad-inname VR"/>
+        <increment name="#HeupUitnameAR" formula="(#HeupUitnameTot / 2) - 0.5" description="Zijnaad-inname AR"/>
+        <increment name="#SuconAR2" formula="if(#HoogSurplus == 1, max(0, #Surplus - 11.5), 0)" description="Uitname 2e sucon AR bij hoog surplus"/>
+    </increments>
+    <draw name="Basisrok_Grondopstelling">
+        <calculation>
+            <point id="1" name="C" mx="0.1" my="0.1" type="single" x="2.0" y="3.0"/>
+            <point id="2" name="D" basePoint="1" angle="270" length="@Hh" lineColor="darkgray" type="endLine"/>
+            <point id="3" name="E" basePoint="1" angle="270" length="@Vl" lineColor="darkgray" type="endLine"/>
+            <point id="4" name="D1" basePoint="2" angle="0" length="#HeupBreedte" lineColor="darkgray" type="endLine"/>
+            <point id="5" name="D2" basePoint="2" angle="0" length="#ZijnaadPos" lineColor="darkgray" type="endLine"/>
+            <point id="6" name="E1" firstPoint="4" secondPoint="3" lineColor="darkgray" type="pointOfIntersection"/>
+            <point id="7" name="E2" firstPoint="5" secondPoint="3" lineColor="darkgray" type="pointOfIntersection"/>
+            <point id="8" name="C1" basePoint="6" angle="90" length="@Al" lineColor="black" type="endLine"/>
+            <point id="9" name="C2" basePoint="7" angle="90" length="@Zl" lineColor="darkgray" type="endLine"/>
+            <point id="10" name="C2_VR" basePoint="9" angle="180" length="#HeupUitnameVR" lineColor="black" type="endLine"/>
+            <point id="11" name="C2_AR" basePoint="9" angle="0" length="#HeupUitnameAR" lineColor="black" type="endLine"/>
+        </calculation>
+        <modeling/>
+        <details/>
+    </draw>
+</pattern>

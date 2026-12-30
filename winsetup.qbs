@@ -111,11 +111,11 @@ InnoSetup {
 
     Properties {
         condition: qbs.toolchain.includes("msvc")
-        codesign.enableCodeSigning: buildconfig.enableCodeSigning
+        codesign.enableCodeSigning: false
         codesign.hashAlgorithm: buildconfig.signingHashAlgorithm
         codesign.signingTimestamp: buildconfig.signingTimestamp
         codesign.timestampAlgorithm: buildconfig.signingTimestampAlgorithm
-        codesign.codesignFlags: ["/sha1", buildconfig.signingThumbprint]
+        codesign.codesignFlags: []
     }
 
     Group {

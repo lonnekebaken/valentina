@@ -15,18 +15,40 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: Valentina-Schoolmethode-Windows
-          run-id: 53287088018
+          run-id: 53301916408
           github-token: ${{ github.token }}
           path: app
-      - name: Test parallelle curve
+      - name: Exporteer patroondelen
         shell: pwsh
         run: |
           $exe = Get-ChildItem app -Recurse -Filter valentina.exe | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem app -Recurse | Select-Object -First 50; exit 1 }
           New-Item -ItemType Directory -Force ci-test/out | Out-Null
-          $p = Start-Process $exe.FullName -ArgumentList @('--test', (Resolve-Path ci-test/in/par.val).Path) -PassThru -NoNewWindow -RedirectStandardOutput "ci-test/out/par.out.log" -RedirectStandardError "ci-test/out/par.err.log"
-          if (-not $p.WaitForExit(120000)) { $p.Kill() }
-          "par exit $($p.ExitCode)" | Tee-Object -Append ci-test/out/exit.txt
+          foreach ($f in Get-ChildItem ci-test/in/*.val) {
+            $n = $f.BaseName
+            $a = @('-b', $n, '-d', (Resolve-Path ci-test/out).Path, '-f', '0', '--exportOnlyDetails', '-m', (Resolve-Path ci-test/in/klant_maten_rok.vit).Path, $f.FullName)
+            $p = Start-Process $exe.FullName -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "ci-test/out/$n.out.log" -RedirectStandardError "ci-test/out/$n.err.log"
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content "ci-test/out/$n.err.log" }
+            "$n exit $($p.ExitCode)" | Tee-Object -Append ci-test/out/exit.txt
+          }
+      - name: Openen zonder maatbestand op de opdrachtregel
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem app -Recurse -Filter valentina.exe | Select-Object -First 1
+          foreach ($f in Get-ChildItem ci-test/in/*.val | Where-Object { $_.BaseName -notlike '*_conf' }) {
+            $n = $f.BaseName + '_open'
+            $p = Start-Process $exe.FullName -ArgumentList @('--test', $f.FullName) -PassThru -NoNewWindow -RedirectStandardOutput "ci-test/out/$n.out.log" -RedirectStandardError "ci-test/out/$n.err.log"
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content "ci-test/out/$n.err.log" }
+            "$n exit $($p.ExitCode)" | Tee-Object -Append ci-test/out/exit.txt
+          }
           exit 0
+      - name: Scherm testen
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          pip install pywinauto pillow
+          $exe = (Get-ChildItem app -Recurse -Filter valentina.exe | Select-Object -First 1).FullName
+          python ci-test/in/gui.py $exe (Resolve-Path ci-test/in/gui.val).Path (Resolve-Path ci-test/out).Path
       - name: Resultaten opslaan
         shell: bash
         run: |

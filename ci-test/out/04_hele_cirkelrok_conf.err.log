@@ -1,6 +1,0 @@
-WARNING:"[PATTERN MESSAGE]Cannot calculate a notch for point 'C_rechts' in piece 'Voorpand'. Cannot find intersection."
-WARNING:"[PATTERN MESSAGE]Cannot calculate a notch for point 'C_links' in piece 'Achterpand'. Unable to fix a notch position."
-WARNING:"[PATTERN MESSAGE]Cannot calculate a notch for point 'C_links' in piece 'Achterpand'. Cannot find intersection."
-WARNING:"[PATTERN MESSAGE]Cannot calculate a notch for point 'C_rechts' in piece 'Achterpand'. Cannot find intersection."
-WARNING:"[PATTERN MESSAGE]Piece 'Voorpand'. Seam allowance is not valid."
-WARNING:"[PATTERN MESSAGE]Piece 'Achterpand'. Seam allowance is not valid."

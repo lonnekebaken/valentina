@@ -124,7 +124,7 @@
             <line firstPoint="131" id="133" lineColor="black" secondPoint="132" typeLine="hair"/>
         
             <!-- Hulppunten voor draadrichting, stempel en boorgaten -->
-            <point angle="AngleLine_S_VR_P_S_VR_M" basePoint="24" id="2001" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_VR" showLabel="false" type="endLine" typeLine="none"/>
+            <point firstPoint="24" id="2001" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_VR" secondPoint="23" showLabel="false" type="alongLine" typeLine="none"/>
             <point angle="0" basePoint="2" id="2002" length="4" lineColor="black" mx="0.1" my="0.1" name="H_VP_g" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="90" basePoint="2002" id="2003" length="@Hh - 6" lineColor="black" mx="0.1" my="0.1" name="H_VP_gt" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="270" basePoint="2002" id="2004" length="@Vl - @Hh - 8" lineColor="black" mx="0.1" my="0.1" name="H_VP_gb" showLabel="false" type="endLine" typeLine="none"/>
@@ -132,8 +132,8 @@
             <point angle="270" basePoint="2005" id="2006" length="3" lineColor="black" mx="0.1" my="0.1" name="H_VP_s1" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="0" basePoint="2006" id="2007" length="13" lineColor="black" mx="0.1" my="0.1" name="H_VP_s2" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="270" basePoint="2007" id="2008" length="13" lineColor="black" mx="0.1" my="0.1" name="H_VP_s3" showLabel="false" type="endLine" typeLine="none"/>
-            <point angle="AngleLine_S_AR1_P_S_AR1_M" basePoint="32" id="2009" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_AR1" showLabel="false" type="endLine" typeLine="none"/>
-            <point angle="AngleLine_S_AR2_P_S_AR2_M" basePoint="38" id="2010" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_AR2" showLabel="false" type="endLine" typeLine="none"/>
+            <point firstPoint="32" id="2009" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_AR1" secondPoint="31" showLabel="false" type="alongLine" typeLine="none"/>
+            <point firstPoint="38" id="2010" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_AR2" secondPoint="37" showLabel="false" type="alongLine" typeLine="none"/>
             <point angle="180" basePoint="4" id="2011" length="4" lineColor="black" mx="0.1" my="0.1" name="H_AP_g" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="90" basePoint="2011" id="2012" length="@Hh - 6" lineColor="black" mx="0.1" my="0.1" name="H_AP_gt" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="270" basePoint="2011" id="2013" length="@Vl - @Hh - 8" lineColor="black" mx="0.1" my="0.1" name="H_AP_gb" showLabel="false" type="endLine" typeLine="none"/>

@@ -206,7 +206,8 @@ void TST_VSplinePath::TestExtended()
 {
     // A quarter circle with radius 1000, made of two halves so the result is a path
     const qreal r = 1000;
-    const VSpline quarter(VPointF(r, 0), QPointF(r, r * 0.5522847), QPointF(r * 0.5522847, r), VPointF(0, r));
+    const VSpline quarter(VPointF(QPointF(r, 0)), QPointF(r, r * 0.5522847), QPointF(r * 0.5522847, r),
+                          VPointF(QPointF(0, r)));
     VSpline left;
     VSpline right;
     quarter.CutSplineAtParam(0.5, left, right, QStringLiteral("X"));

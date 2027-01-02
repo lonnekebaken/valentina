@@ -86,12 +86,26 @@ if d:
         if menu_open(): print('menu',c,flush=True); break
         keyboard.send_keys('{ESC}'); time.sleep(.3)
     shot('menu_na')
-    keyboard.send_keys('{UP}{RIGHT}'); shot('submenu1')
-    keyboard.send_keys('{DOWN}{RIGHT}'); shot('submenu2')
-    keyboard.send_keys('{UP}{ENTER}'); time.sleep(3); shot('kruispunt_curve')
-    press(c,'right'); time.sleep(.7); keyboard.send_keys('{UP}{RIGHT}{ENTER}'); time.sleep(2); shot('opties_na')
-    keyboard.send_keys('{ESC}')
-    keyboard.send_keys('^z'); time.sleep(2); shot('ongedaan'); keyboard.send_keys('^y'); time.sleep(2); shot('opnieuw')
+    keyboard.send_keys('{UP}{RIGHT}'); time.sleep(.3); keyboard.send_keys('{UP}'); shot('curve_kiezen')
+    keyboard.send_keys('{ENTER}'); time.sleep(3); shot('kruispunt_curve')
+    press((250,350)); time.sleep(1); shot('leeg')
+    ok=False
+    for yy in range(215,285,2):
+        im=ImageGrab.grab().convert('RGB')
+        xs=[x for x in range(285,312) if sum(im.getpixel((x,yy)))<680]
+        if not xs: continue
+        x=min(xs,key=lambda q:sum(im.getpixel((q,yy))))
+        press((x,yy),'right'); time.sleep(.6)
+        namen=[e.window_text() for m in Desktop(backend='uia').windows(process=p.pid) for e in m.descendants(control_type='MenuItem')]
+        if 'Parallelle curve' in namen: ok=True; break
+        keyboard.send_keys('{ESC}'); time.sleep(.2)
+    print('deelcurvemenu',ok,flush=True)
+    keyboard.send_keys('{UP}{RIGHT}'); shot('deelmenu')
+    keyboard.send_keys('{ENTER}'); time.sleep(2); shot('opties_na')
+    d=dialoog()
+    if d:
+        sp=sorted(d.descendants(control_type='Spinner'),key=lambda e:e.rectangle().top); r=sp[-1].rectangle()
+        mouse.click(coords=(r.left+20,(r.top+r.bottom)//2)); keyboard.send_keys('^a8{TAB}{ENTER}'); time.sleep(3); shot('langer')
 keyboard.send_keys('{ESC}{ESC}'); time.sleep(1)
 keyboard.send_keys('^s'); time.sleep(3); shot('opgeslagen')
 print("alive",p.poll(),flush=True); p.kill()

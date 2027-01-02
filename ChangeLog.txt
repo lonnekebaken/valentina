@@ -1,4 +1,5 @@
 # Valentina 1.1.2 (unreleased)
+- [Valentina app] New bar with the function key tabs F1 - F8: points and lines, notches and shapes, editing, industrialization, derived pieces, grading, size range, and measuring and assembly. F9 shows all sizes on top of each other and F10 hides them. Curve details moves from F2 to Ctrl+F2 and Reload piece labels from F9 to Ctrl+F9.
 - [Puzzle app] Fixed layout files that store the sheet orientation failing to open. The orientation is kept. The layout format is now 0.2.4.
 - [Puzzle app] The sheet uses the pattern axes. Landscape is the default: length runs to the right along Y+ and the cloth width runs up along −X. Portrait turns those axes so length runs up. The sheet grows along Y+. The grainline follows the sheet. A green axis indicator shows the direction.
 - [Puzzle app] Follow grainline starts on. Tiled PDF pages start as landscape A4, and the tile grid is drawn on the sheet from its top-left.

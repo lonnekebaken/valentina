@@ -78,9 +78,9 @@ void RequireDifferent(quint32 p1, quint32 p2)
 auto ReadCoordinates(const QString &content) -> QVector<QVector<QPointF>>
 {
     static const QRegularExpression newLine(QStringLiteral("\\r\\n|\\n|\\r"));
-    static const QRegularExpression pair(
-        QStringLiteral("^\\s*(?:[^\\s;,\\d.+-][^;,\\s]*[;,\\s]+)?([-+]?\\d+(?:[.]\\d+)?)\\s*[;,\\s]\\s*([-+]?\\d+(?:[.]\\d+)?)"
-                       "\\s*$"));
+    static const QRegularExpression pair(QStringLiteral(
+        "^\\s*(?:[^\\s;,\\d.+-][^;,\\s]*[;,\\s]+)?([-+]?\\d+(?:[.]\\d+)?)\\s*[;,\\s]\\s*([-+]?\\d+(?:[.]\\d+)?)"
+        "\\s*$"));
     static const QRegularExpression decimalComma(QStringLiteral("(\\d),(\\d)"));
 
     QVector<QVector<QPointF>> contours{{}};
@@ -125,19 +125,23 @@ void VFunctionKeys::CreateF1()
     AddForm(QStringLiteral("Developed"),
             tr("Plaatst een punt langs een bestaande curve op een exacte afstand, gemeten over de curve."),
             [this]() { return DevelopedSpec(); });
-    AddExisting(QStringLiteral("Intersection"), tr("Creëert een punt precies op het snijpunt van twee lijnen."),
+    AddExisting(QStringLiteral("Intersection"),
+                tr("Creëert een punt precies op het snijpunt van twee lijnen."),
                 QStringLiteral("intersection"));
     AddForm(QStringLiteral("Division"),
             tr("Deelt een geselecteerde lijn of curve in gelijke stukken en plaatst daar tussenpunten."),
             [this]() { return DivisionSpec(); });
-    AddExisting(QStringLiteral("Straight"), tr("Tekent een rechte lijn tussen twee punten."),
+    AddExisting(QStringLiteral("Straight"),
+                tr("Tekent een rechte lijn tussen twee punten."),
                 QStringLiteral("straight"));
-    AddExisting(QStringLiteral("Bezier"), tr("Tekent een vloeiende curve met aanpasbare buigpunten (handles)."),
+    AddExisting(QStringLiteral("Bezier"),
+                tr("Tekent een vloeiende curve met aanpasbare buigpunten (handles)."),
                 QStringLiteral("bezier"));
     AddForm(QStringLiteral("Parallel"),
             tr("Maakt een lijn of curve op een exacte parallelle afstand van een bestaande lijn."),
             [this]() { return ParallelSpec(); });
-    AddForm(QStringLiteral("Perpendicular"), tr("Tekent een lijn exact haaks (90°) op een andere lijn."),
+    AddForm(QStringLiteral("Perpendicular"),
+            tr("Tekent een lijn exact haaks (90°) op een andere lijn."),
             [this]() { return PerpendicularSpec(); });
     AddForm(QStringLiteral("Duplicate"),
             tr("Kopieert geselecteerde lijnen, punten of vormen naar een andere plek in het werkgebied."),
@@ -157,9 +161,11 @@ auto VFunctionKeys::AddPointSpec() -> VFunctionSpec
     spec.clickSetsXY = true;
     spec.xyBase = QStringLiteral("base");
     VFunctionField base = PointField(QStringLiteral("base"), tr("Basispunt"));
-    spec.fields = {Choice(QStringLiteral("type"), tr("Type"),
+    spec.fields = {Choice(QStringLiteral("type"),
+                          tr("Type"),
                           {tr("Type 1 - eind- of hoekpunt"), tr("Type 2 - curvepunt (zonder label)")}),
-                   Choice(QStringLiteral("where"), tr("Plaats"),
+                   Choice(QStringLiteral("where"),
+                          tr("Plaats"),
                           {tr("Los punt (X en Y)"), tr("Op lijn tussen twee punten"), tr("Op curve")}),
                    base,
                    PointField(QStringLiteral("end"), tr("Eindpunt van de lijn"), true),
@@ -177,7 +183,8 @@ auto VFunctionKeys::AddPointSpec() -> VFunctionSpec
                  {
                      case 1:
                          RequireDifferent(values.Id(QStringLiteral("base")), values.Id(QStringLiteral("end")));
-                         edit.AlongLine(values.Id(QStringLiteral("base")), values.Id(QStringLiteral("end")),
+                         edit.AlongLine(values.Id(QStringLiteral("base")),
+                                        values.Id(QStringLiteral("end")),
                                         values.Formula(QStringLiteral("distance")));
                          break;
                      case 2:
@@ -186,7 +193,8 @@ auto VFunctionKeys::AddPointSpec() -> VFunctionSpec
                      default:
                      {
                          const quint32 base = values.OptionalId(QStringLiteral("base"));
-                         edit.Offset(base == NULL_ID ? edit.BasePoint() : base, values.Formula(QStringLiteral("x")),
+                         edit.Offset(base == NULL_ID ? edit.BasePoint() : base,
+                                     values.Formula(QStringLiteral("x")),
                                      values.Formula(QStringLiteral("y")));
                          break;
                      }
@@ -211,7 +219,8 @@ auto VFunctionKeys::RelativePointSpec() -> VFunctionSpec
         Edit(tr("relatief punt"),
              [&values](VPatternEdit &edit)
              {
-                 edit.Offset(values.Id(QStringLiteral("base")), values.Formula(QStringLiteral("x")),
+                 edit.Offset(values.Id(QStringLiteral("base")),
+                             values.Formula(QStringLiteral("x")),
                              values.Formula(QStringLiteral("y")));
              });
         return {};
@@ -239,9 +248,10 @@ auto VFunctionKeys::DevelopedSpec() -> VFunctionSpec
              [this, &values, curve](VPatternEdit &edit)
              {
                  const QString distance = values.Formula(QStringLiteral("distance"));
-                 edit.CutCurve(curve, values.Choice(QStringLiteral("from")) == 0
-                                          ? distance
-                                          : QStringLiteral("%1 - (%2)").arg(Name(curve), distance));
+                 edit.CutCurve(curve,
+                               values.Choice(QStringLiteral("from")) == 0
+                                   ? distance
+                                   : QStringLiteral("%1 - (%2)").arg(Name(curve), distance));
              });
         return {};
     };
@@ -277,9 +287,9 @@ auto VFunctionKeys::DivisionSpec() -> VFunctionSpec
                                               .arg(curve == NULL_ID ? QStringLiteral("CurrentLength") : Name(curve))
                                               .arg(i)
                                               .arg(count);
-                     curve == NULL_ID ? edit.AlongLine(values.Id(QStringLiteral("p1")),
-                                                       values.Id(QStringLiteral("p2")), part)
-                                      : edit.CutCurve(curve, part);
+                     curve == NULL_ID
+                         ? edit.AlongLine(values.Id(QStringLiteral("p1")), values.Id(QStringLiteral("p2")), part)
+                         : edit.CutCurve(curve, part);
                  }
              });
         return {};
@@ -348,9 +358,9 @@ auto VFunctionKeys::PerpendicularSpec() -> VFunctionSpec
         Edit(tr("haakse lijn"),
              [this, p1, p2, base, &length](VPatternEdit &edit)
              {
-                 length.isEmpty() ? edit.Height(base, p1, p2)
-                                  : edit.EndLine(base, length, AngleVariable(edit, p1, p2) + QStringLiteral(" + 90"),
-                                                 TypeLineLine);
+                 length.isEmpty()
+                     ? edit.Height(base, p1, p2)
+                     : edit.EndLine(base, length, AngleVariable(edit, p1, p2) + QStringLiteral(" + 90"), TypeLineLine);
              });
         return {};
     };
@@ -361,11 +371,16 @@ auto VFunctionKeys::PerpendicularSpec() -> VFunctionSpec
 auto VFunctionKeys::DuplicateSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.fields = {ObjectsField(), WholePieceField(),
+    spec.fields = {ObjectsField(),
+                   WholePieceField(),
                    FormulaField(QStringLiteral("x"), tr("Verplaatsing X (rechts +)"), QStringLiteral("10")),
                    FormulaField(QStringLiteral("y"), tr("Verplaatsing Y (omhoog +)"), QStringLiteral("0")),
-                   {QStringLiteral("lines"), tr("Rechte lijnen tussen de punten meekopiëren"), VFieldType::Check, true,
-                    {}, false}};
+                   {QStringLiteral("lines"),
+                    tr("Rechte lijnen tussen de punten meekopiëren"),
+                    VFieldType::Check,
+                    true,
+                    {},
+                    false}};
     spec.apply = [this](const Values &values) -> QString
     {
         Edit(tr("dupliceren"),
@@ -374,12 +389,12 @@ auto VFunctionKeys::DuplicateSpec() -> VFunctionSpec
                  const QVector<quint32> objects = Selection(edit, values);
                  const QString x = values.Formula(QStringLiteral("x"));
                  const QString y = values.Formula(QStringLiteral("y"));
-                 const QHash<quint32, quint32> ids =
-                     edit.Operation(QStringLiteral("moving"), objects,
-                                    {{AttrLength, VPatternEdit::OffsetLength(x, y)},
-                                     {AttrAngle, VPatternEdit::OffsetAngle(x, y)},
-                                     {AttrRotationAngle, QStringLiteral("0")},
-                                     {AttrCenter, QStringLiteral("0")}});
+                 const QHash<quint32, quint32> ids = edit.Operation(QStringLiteral("moving"),
+                                                                    objects,
+                                                                    {{AttrLength, VPatternEdit::OffsetLength(x, y)},
+                                                                     {AttrAngle, VPatternEdit::OffsetAngle(x, y)},
+                                                                     {AttrRotationAngle, QStringLiteral("0")},
+                                                                     {AttrCenter, QStringLiteral("0")}});
                  if (values.Check(QStringLiteral("lines")))
                  {
                      CopyLines(edit, ids);
@@ -402,8 +417,8 @@ void VFunctionKeys::CopyLines(VPatternEdit &edit, const QHash<quint32, quint32> 
         const bool line = element.tagName() == VDomDocument::TagLine;
         if (visible && (line || element.tagName() == VAbstractPattern::TagPoint))
         {
-            const quint32 first =
-                element.attribute(element.hasAttribute(AttrBasePoint) ? AttrBasePoint : AttrFirstPoint).toUInt();
+            const quint32 first
+                = element.attribute(element.hasAttribute(AttrBasePoint) ? AttrBasePoint : AttrFirstPoint).toUInt();
             const quint32 second = element.attribute(line ? AttrSecondPoint : VDomDocument::AttrId).toUInt();
             if (ids.contains(first) && ids.contains(second))
             {
@@ -426,8 +441,12 @@ auto VFunctionKeys::DigitSpec() -> VFunctionSpec
                    "contour. Foto of scan: kies een afbeelding, stel daarna de schaal in bij de afbeelding en trek het "
                    "patroon over met Add Point.");
     spec.fields = {Choice(QStringLiteral("source"), tr("Bron"), {tr("Coördinatenbestand"), tr("Foto of scan")}),
-                   {QStringLiteral("file"), tr("Bestand"), VFieldType::File, {},
-                    {tr("Coördinaten (*.txt *.csv *.xy *.dat)"), tr("Alle bestanden (*)")}, true},
+                   {QStringLiteral("file"),
+                    tr("Bestand"),
+                    VFieldType::File,
+                    {},
+                    {tr("Coördinaten (*.txt *.csv *.xy *.dat)"), tr("Alle bestanden (*)")},
+                    true},
                    Choice(QStringLiteral("unit"), tr("Eenheid in het bestand"), {tr("mm"), tr("cm"), tr("inch")}),
                    Choice(QStringLiteral("yaxis"), tr("Y-as"), {tr("omhoog"), tr("omlaag")}),
                    {QStringLiteral("closed"), tr("Contouren sluiten"), VFieldType::Check, true, {}, false}};
@@ -471,8 +490,10 @@ auto VFunctionKeys::DigitSpec() -> VFunctionSpec
                      QVector<quint32> points;
                      for (const QPointF &point : contour)
                      {
-                         points.append(edit.Offset(base, QString::number(ToUnit(ToPixel(point.x(), unit)), 'f', 4),
-                                                   QString::number(ToUnit(ToPixel(point.y() * direction, unit)), 'f', 4)));
+                         points.append(
+                             edit.Offset(base,
+                                         QString::number(ToUnit(ToPixel(point.x(), unit)), 'f', 4),
+                                         QString::number(ToUnit(ToPixel(point.y() * direction, unit)), 'f', 4)));
                      }
                      for (int i = 1; i < points.size(); ++i)
                      {
@@ -500,18 +521,23 @@ void VFunctionKeys::CreateF2()
     AddForm(QStringLiteral("Orientation"),
             tr("Past de hoek van een knipje aan, bijvoorbeeld haaks op de lijn of volgens de draadrichting."),
             [this]() { return NotchOrientationSpec(); });
-    AddForm(QStringLiteral("Rectangle"), tr("Tekent een rechthoek op basis van lengte en breedte."),
+    AddForm(QStringLiteral("Rectangle"),
+            tr("Tekent een rechthoek op basis van lengte en breedte."),
             [this]() { return RectangleSpec(); });
-    AddForm(QStringLiteral("Circle / Arc"), tr("Tekent een cirkel of boog met behulp van een middelpunt en een straal."),
+    AddForm(QStringLiteral("Circle / Arc"),
+            tr("Tekent een cirkel of boog met behulp van een middelpunt en een straal."),
             [this]() { return CircleSpec(); });
-    AddForm(QStringLiteral("Rotation"), tr("Draait een patroondeel of een selectie rond een gekozen draaipunt."),
+    AddForm(QStringLiteral("Rotation"),
+            tr("Draait een patroondeel of een selectie rond een gekozen draaipunt."),
             [this]() { return RotationSpec(false); });
     AddForm(QStringLiteral("2 Pts Rotation"),
             tr("Draait een patroondeel of een selectie zo dat een punt in de richting van een ander punt komt."),
             [this]() { return RotationSpec(true); });
-    AddForm(QStringLiteral("Symmetry X/Y"), tr("Spiegelt het patroondeel horizontaal (X) of verticaal (Y)."),
+    AddForm(QStringLiteral("Symmetry X/Y"),
+            tr("Spiegelt het patroondeel horizontaal (X) of verticaal (Y)."),
             [this]() { return SymmetrySpec(); });
-    AddForm(QStringLiteral("Axis"), tr("Definieert een as waarlangs wordt gespiegeld of gedraaid."),
+    AddForm(QStringLiteral("Axis"),
+            tr("Definieert een as waarlangs wordt gespiegeld of gedraaid."),
             [this]() { return AxisSpec(); });
 }
 
@@ -520,13 +546,23 @@ auto VFunctionKeys::NotchSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("Plaatst een knipje op een punt van de contour, of op een afstand vanaf dat punt over de contourlijn.");
-    spec.fields = {PieceField(), NodeField(QStringLiteral("node"), tr("Punt op de contour")),
+    spec.help = tr(
+        "Plaatst een knipje op een punt van de contour, of op een afstand vanaf dat punt over de contourlijn.");
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("node"), tr("Punt op de contour")),
                    FormulaField(QStringLiteral("distance"), tr("Afstand vanaf het punt"), QStringLiteral("0")),
                    Choice(QStringLiteral("side"), tr("Richting"), {tr("met de klok mee"), tr("tegen de klok in")}),
-                   Choice(QStringLiteral("shape"), tr("Vorm"),
-                          {tr("Streepje"), tr("Twee streepjes"), tr("Drie streepjes"), tr("T"), tr("V naar buiten"),
-                           tr("V naar binnen"), tr("U"), tr("Blokje"), tr("Vinkje")}),
+                   Choice(QStringLiteral("shape"),
+                          tr("Vorm"),
+                          {tr("Streepje"),
+                           tr("Twee streepjes"),
+                           tr("Drie streepjes"),
+                           tr("T"),
+                           tr("V naar buiten"),
+                           tr("V naar binnen"),
+                           tr("U"),
+                           tr("Blokje"),
+                           tr("Vinkje")}),
                    FormulaField(QStringLiteral("length"), tr("Diepte van het knipje"), QString(), true)};
     spec.apply = [this](const Values &values) -> QString
     {
@@ -537,7 +573,8 @@ auto VFunctionKeys::NotchSpec() -> VFunctionSpec
 
         if (const qreal distance = values.Number(QStringLiteral("distance")); qFuzzyIsNull(distance))
         {
-            EditPiece(piece, tr("knipje"),
+            EditPiece(piece,
+                      tr("knipje"),
                       [nodeId, line, &length](VPiece &newPiece)
                       {
                           const int index = newPiece.GetPath().indexOfNode(nodeId);
@@ -562,7 +599,9 @@ auto VFunctionKeys::NotchSpec() -> VFunctionSpec
                  const int index = contour.IndexOf(nodeId);
                  const bool forward = values.Choice(QStringLiteral("side")) == 0;
                  VContourItem notch = VContourEdit::NewPoint(
-                     contour.EdgePoint(index, forward, values.Formula(QStringLiteral("distance")),
+                     contour.EdgePoint(index,
+                                       forward,
+                                       values.Formula(QStringLiteral("distance")),
                                        values.Number(QStringLiteral("distance"))));
                  notch.node = m_host.doc->createElement(VAbstractPattern::TagNode);
                  notch.node.setAttribute(AttrType, QStringLiteral("NodePoint"));
@@ -586,33 +625,45 @@ auto VFunctionKeys::NotchOrientationSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.fields = {PieceField(), NodeField(QStringLiteral("node"), tr("Punt met knipje")),
-                   Choice(QStringLiteral("way"), tr("Richting"),
-                          {tr("Haaks op de lijn"), tr("Bissectrice"), tr("Verlengde van beide lijnen"),
-                           tr("Verlengde van de vorige lijn"), tr("Verlengde van de volgende lijn"),
-                           tr("Volgens de draadrichting"), tr("Vaste hoek")}),
-                   FormulaField(QStringLiteral("angle"), tr("Hoek bij vaste hoek (0 = rechts, tegen de klok in)"),
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("node"), tr("Punt met knipje")),
+                   Choice(QStringLiteral("way"),
+                          tr("Richting"),
+                          {tr("Haaks op de lijn"),
+                           tr("Bissectrice"),
+                           tr("Verlengde van beide lijnen"),
+                           tr("Verlengde van de vorige lijn"),
+                           tr("Verlengde van de volgende lijn"),
+                           tr("Volgens de draadrichting"),
+                           tr("Vaste hoek")}),
+                   FormulaField(QStringLiteral("angle"),
+                                tr("Hoek bij vaste hoek (0 = rechts, tegen de klok in)"),
                                 QStringLiteral("90"))};
     spec.apply = [this](const Values &values) -> QString
     {
         const quint32 piece = values.Id(QStringLiteral("piece"));
         const quint32 nodeId = values.Id(QStringLiteral("node"));
-        if (!m_host.data->GetPiece(piece).GetPath().at(m_host.data->GetPiece(piece).GetPath().indexOfNode(nodeId))
+        if (!m_host.data->GetPiece(piece)
+                 .GetPath()
+                 .at(m_host.data->GetPiece(piece).GetPath().indexOfNode(nodeId))
                  .IsPassmark())
         {
             throw VException(tr("Dit punt heeft geen knipje. Plaats het eerst met Notch."));
         }
-        EditPiece(piece, tr("richting van knipje"),
+        EditPiece(piece,
+                  tr("richting van knipje"),
                   [&values, nodeId](VPiece &newPiece)
                   {
                       const int index = newPiece.GetPath().indexOfNode(nodeId);
                       VPieceNode node = newPiece.GetPath().at(index);
                       const int way = values.Choice(QStringLiteral("way"));
-                      const PassmarkAngleType types[] = {
-                          PassmarkAngleType::Straightforward, PassmarkAngleType::Bisector,
-                          PassmarkAngleType::Intersection, PassmarkAngleType::IntersectionOnlyLeft,
-                          PassmarkAngleType::IntersectionOnlyRight, PassmarkAngleType::Straightforward,
-                          PassmarkAngleType::Straightforward}; // NOLINT
+                      const PassmarkAngleType types[] = {PassmarkAngleType::Straightforward,
+                                                         PassmarkAngleType::Bisector,
+                                                         PassmarkAngleType::Intersection,
+                                                         PassmarkAngleType::IntersectionOnlyLeft,
+                                                         PassmarkAngleType::IntersectionOnlyRight,
+                                                         PassmarkAngleType::Straightforward,
+                                                         PassmarkAngleType::Straightforward}; // NOLINT
                       node.SetPassmarkAngleType(types[way]);
                       node.SetManualPassmarkAngle(way >= 5);
                       if (way == 5)
@@ -639,7 +690,8 @@ auto VFunctionKeys::RectangleSpec() -> VFunctionSpec
                    FormulaField(QStringLiteral("width"), tr("Breedte (naar rechts)"), QStringLiteral("10"))};
     spec.apply = [this](const Values &values) -> QString
     {
-        if (qFuzzyIsNull(values.Number(QStringLiteral("length"))) || qFuzzyIsNull(values.Number(QStringLiteral("width"))))
+        if (qFuzzyIsNull(values.Number(QStringLiteral("length")))
+            || qFuzzyIsNull(values.Number(QStringLiteral("width"))))
         {
             throw VException(tr("Lengte en breedte mogen niet nul zijn."));
         }
@@ -674,15 +726,18 @@ auto VFunctionKeys::CircleSpec() -> VFunctionSpec
         {
             throw VException(tr("De straal moet groter dan nul zijn."));
         }
-        if (qFuzzyCompare(values.Number(QStringLiteral("angle1")) + 1000, values.Number(QStringLiteral("angle2")) + 1000))
+        if (qFuzzyCompare(values.Number(QStringLiteral("angle1")) + 1000,
+                          values.Number(QStringLiteral("angle2")) + 1000))
         {
             throw VException(tr("De begin- en eindhoek mogen niet gelijk zijn."));
         }
         Edit(tr("cirkel of boog"),
              [&values](VPatternEdit &edit)
              {
-                 edit.Arc(values.Id(QStringLiteral("center")), values.Formula(QStringLiteral("radius")),
-                          values.Formula(QStringLiteral("angle1")), values.Formula(QStringLiteral("angle2")));
+                 edit.Arc(values.Id(QStringLiteral("center")),
+                          values.Formula(QStringLiteral("radius")),
+                          values.Formula(QStringLiteral("angle1")),
+                          values.Formula(QStringLiteral("angle2")));
              });
         return {};
     };
@@ -719,13 +774,15 @@ auto VFunctionKeys::RotationSpec(bool twoPoints) -> VFunctionSpec
              [this, &values, twoPoints, center](VPatternEdit &edit)
              {
                  const QVector<quint32> objects = Selection(edit, values);
-                 const QString angle =
-                     twoPoints ? QStringLiteral("%1 - %2")
-                                     .arg(AngleVariable(edit, center, values.Id(QStringLiteral("p2"))),
-                                          AngleVariable(edit, center, values.Id(QStringLiteral("p1"))))
-                               : values.Formula(QStringLiteral("angle"));
-                 CopyLines(edit, edit.Operation(QStringLiteral("rotation"), objects,
-                                                {{AttrCenter, QString::number(center)}, {AttrAngle, angle}}));
+                 const QString angle = twoPoints
+                                           ? QStringLiteral("%1 - %2")
+                                                 .arg(AngleVariable(edit, center, values.Id(QStringLiteral("p2"))),
+                                                      AngleVariable(edit, center, values.Id(QStringLiteral("p1"))))
+                                           : values.Formula(QStringLiteral("angle"));
+                 CopyLines(edit,
+                           edit.Operation(QStringLiteral("rotation"),
+                                          objects,
+                                          {{AttrCenter, QString::number(center)}, {AttrAngle, angle}}));
              });
         return {};
     };
@@ -736,20 +793,25 @@ auto VFunctionKeys::RotationSpec(bool twoPoints) -> VFunctionSpec
 auto VFunctionKeys::SymmetrySpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.fields = {ObjectsField(), WholePieceField(),
+    spec.fields = {ObjectsField(),
+                   WholePieceField(),
                    PointField(QStringLiteral("center"), tr("As loopt door punt")),
-                   Choice(QStringLiteral("way"), tr("Spiegelen"),
-                          {tr("X - horizontaal (links en rechts wisselen)"), tr("Y - verticaal (boven en onder wisselen)")})};
+                   Choice(QStringLiteral("way"),
+                          tr("Spiegelen"),
+                          {tr("X - horizontaal (links en rechts wisselen)"),
+                           tr("Y - verticaal (boven en onder wisselen)")})};
     spec.apply = [this](const Values &values) -> QString
     {
         Edit(tr("spiegelen"),
              [this, &values](VPatternEdit &edit)
              {
-                 CopyLines(edit, edit.Operation(QStringLiteral("flippingByAxis"), Selection(edit, values),
-                                                {{AttrCenter, QString::number(values.Id(QStringLiteral("center")))},
-                                                 {AttrAxisType, values.Choice(QStringLiteral("way")) == 0
-                                                                    ? QStringLiteral("1")
-                                                                    : QStringLiteral("2")}}));
+                 CopyLines(edit,
+                           edit.Operation(QStringLiteral("flippingByAxis"),
+                                          Selection(edit, values),
+                                          {{AttrCenter, QString::number(values.Id(QStringLiteral("center")))},
+                                           {AttrAxisType,
+                                            values.Choice(QStringLiteral("way")) == 0 ? QStringLiteral("1")
+                                                                                      : QStringLiteral("2")}}));
              });
         return {};
     };
@@ -760,13 +822,15 @@ auto VFunctionKeys::SymmetrySpec() -> VFunctionSpec
 auto VFunctionKeys::AxisSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Tekent een as door twee punten, of door één punt onder een hoek. Kies punten of curves om ze meteen "
-                   "langs deze as te spiegelen.");
+    spec.help = tr(
+        "Tekent een as door twee punten, of door één punt onder een hoek. Kies punten of curves om ze meteen "
+        "langs deze as te spiegelen.");
     spec.fields = {PointField(QStringLiteral("p1"), tr("Eerste punt")),
                    PointField(QStringLiteral("p2"), tr("Tweede punt"), true),
                    FormulaField(QStringLiteral("angle"), tr("Hoek als er geen tweede punt is"), QStringLiteral("90")),
                    FormulaField(QStringLiteral("length"), tr("Lengte als er geen tweede punt is"), QStringLiteral("30")),
-                   {QStringLiteral("objects"), tr("Spiegelen"), VFieldType::Objects, {}, {}, true}, WholePieceField()};
+                   {QStringLiteral("objects"), tr("Spiegelen"), VFieldType::Objects, {}, {}, true},
+                   WholePieceField()};
     spec.apply = [this](const Values &values) -> QString
     {
         Edit(tr("as"),
@@ -777,8 +841,10 @@ auto VFunctionKeys::AxisSpec() -> VFunctionSpec
                  RequireDifferent(p1, p2);
                  if (p2 == NULL_ID)
                  {
-                     p2 = edit.EndLine(p1, values.Formula(QStringLiteral("length")),
-                                       values.Formula(QStringLiteral("angle")), TypeLineDashDotLine);
+                     p2 = edit.EndLine(p1,
+                                       values.Formula(QStringLiteral("length")),
+                                       values.Formula(QStringLiteral("angle")),
+                                       TypeLineDashDotLine);
                  }
                  else
                  {
@@ -790,9 +856,10 @@ auto VFunctionKeys::AxisSpec() -> VFunctionSpec
                      QVector<quint32> objects = Selection(edit, values);
                      objects.removeAll(p1);
                      objects.removeAll(p2);
-                     CopyLines(edit, edit.Operation(QStringLiteral("flippingByLine"), objects,
-                                                    {{AttrP1Line, QString::number(p1)},
-                                                     {AttrP2Line, QString::number(p2)}}));
+                     CopyLines(edit,
+                               edit.Operation(QStringLiteral("flippingByLine"),
+                                              objects,
+                                              {{AttrP1Line, QString::number(p1)}, {AttrP2Line, QString::number(p2)}}));
                  }
              });
         return {};
@@ -805,21 +872,28 @@ void VFunctionKeys::CreateF3()
 {
     AddTab(tr("F3 Bewerken"));
     AddForm(QStringLiteral("Move"),
-            tr("Verplaatst een punt of lijn vrij of met exacte coördinaten."), [this]() { return MoveSpec(); });
-    AddForm(QStringLiteral("Reshape"), tr("Vervormt een curve zonder de eindpunten te verplaatsen."),
+            tr("Verplaatst een punt of lijn vrij of met exacte coördinaten."),
+            [this]() { return MoveSpec(); });
+    AddForm(QStringLiteral("Reshape"),
+            tr("Vervormt een curve zonder de eindpunten te verplaatsen."),
             [this]() { return ReshapeSpec(); });
     AddForm(QStringLiteral("Pin / Unpin"),
             tr("Zet punten tijdelijk vast, zodat ze niet verschuiven tijdens vervorming of uitrekken."),
             [this]() { return PinSpec(); });
-    AddForm(QStringLiteral("Stretch"), tr("Rekt een lijn of deel uit, of krimpt het in, tussen twee punten."),
+    AddForm(QStringLiteral("Stretch"),
+            tr("Rekt een lijn of deel uit, of krimpt het in, tussen twee punten."),
             [this]() { return StretchSpec(); });
-    AddForm(QStringLiteral("Merge"), tr("Voegt twee op elkaar aansluitende lijnstukken samen tot één doorlopende lijn."),
+    AddForm(QStringLiteral("Merge"),
+            tr("Voegt twee op elkaar aansluitende lijnstukken samen tot één doorlopende lijn."),
             [this]() { return MergeSpec(); });
-    AddForm(QStringLiteral("Section / Cut"), tr("Splitst een lijn op een geselecteerd punt in twee aparte segmenten."),
+    AddForm(QStringLiteral("Section / Cut"),
+            tr("Splitst een lijn op een geselecteerd punt in twee aparte segmenten."),
             [this]() { return SectionSpec(); });
-    AddForm(QStringLiteral("Adjust 2 Lines"), tr("Verlengt of verkort twee lijnen zodat ze exact in een hoekpunt snijden."),
+    AddForm(QStringLiteral("Adjust 2 Lines"),
+            tr("Verlengt of verkort twee lijnen zodat ze exact in een hoekpunt snijden."),
             [this]() { return AdjustSpec(); });
-    AddForm(QStringLiteral("Deletion"), tr("Verwijdert punten, lijnen, knipjes of tekst."),
+    AddForm(QStringLiteral("Deletion"),
+            tr("Verwijdert punten, lijnen, knipjes of tekst."),
             [this]() { return DeletionSpec(); });
     AddForm(QStringLiteral("Add / Remove Handle"),
             tr("Voegt een Bézier-buigpunt toe, of verwijdert het om een lijn recht te maken."),
@@ -830,13 +904,15 @@ void VFunctionKeys::CreateF3()
 auto VFunctionKeys::MoveSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Kies de punten en vul de verplaatsing of de nieuwe plaats in. Klik op een lege plek om die plaats te "
-                   "gebruiken. Punten die van het verplaatste punt afhangen, schuiven mee. Zet ze vast met Pin als dat "
-                   "niet mag.");
+    spec.help = tr(
+        "Kies de punten en vul de verplaatsing of de nieuwe plaats in. Klik op een lege plek om die plaats te "
+        "gebruiken. Punten die van het verplaatste punt afhangen, schuiven mee. Zet ze vast met Pin als dat "
+        "niet mag.");
     spec.clickSetsXY = true;
     spec.xyBase = QStringLiteral("origin");
     spec.fields = {ObjectsField(),
-                   Choice(QStringLiteral("way"), tr("X en Y zijn"),
+                   Choice(QStringLiteral("way"),
+                          tr("X en Y zijn"),
                           {tr("de verplaatsing"), tr("de plaats, gemeten vanaf het nulpunt")}),
                    PointField(QStringLiteral("origin"), tr("Nulpunt"), true),
                    Plain(QStringLiteral("x"), tr("X (rechts +)"), QStringLiteral("0")),
@@ -870,7 +946,8 @@ auto VFunctionKeys::MoveSpec() -> VFunctionSpec
                  else if (points.size() == 1)
                  {
                      // Keep the formula of the user in the pattern.
-                     edit.Shift(points.constFirst(), values.Formula(QStringLiteral("x")),
+                     edit.Shift(points.constFirst(),
+                                values.Formula(QStringLiteral("x")),
                                 values.Formula(QStringLiteral("y")));
                      Parse();
                  }
@@ -969,8 +1046,11 @@ auto VFunctionKeys::ReshapeSpec() -> VFunctionSpec
              {
                  QDomElement element = edit.Find(curve);
                  const QString type = element.attribute(AttrType);
-                 const auto Set = [this](QDomElement &target, const QString &angle, const QString &length,
-                                         const QPointF &from, const QPointF &to)
+                 const auto Set = [this](QDomElement &target,
+                                         const QString &angle,
+                                         const QString &length,
+                                         const QPointF &from,
+                                         const QPointF &to)
                  {
                      const QLineF handle(from, to);
                      target.setAttribute(angle, QString::number(handle.angle(), 'f', 6));
@@ -980,9 +1060,15 @@ auto VFunctionKeys::ReshapeSpec() -> VFunctionSpec
                  if (type == QLatin1String("simpleInteractive"))
                  {
                      const auto spline = m_host.data->GeometricObject<VSpline>(curve);
-                     Set(element, AttrAngle1, AttrLength1, static_cast<QPointF>(spline->GetP1()),
+                     Set(element,
+                         AttrAngle1,
+                         AttrLength1,
+                         static_cast<QPointF>(spline->GetP1()),
                          static_cast<QPointF>(spline->GetP2()) + shift);
-                     Set(element, AttrAngle2, AttrLength2, static_cast<QPointF>(spline->GetP4()),
+                     Set(element,
+                         AttrAngle2,
+                         AttrLength2,
+                         static_cast<QPointF>(spline->GetP4()),
                          static_cast<QPointF>(spline->GetP3()) + shift);
                      return;
                  }
@@ -1007,10 +1093,16 @@ auto VFunctionKeys::ReshapeSpec() -> VFunctionSpec
                  QDomElement second = first.nextSiblingElement(TagPathPoint);
                  const auto Opposite = [](const QString &angle) -> QString
                  { return QString::number(std::fmod(angle.toDouble() + 180, 360), 'f', 6); };
-                 Set(first, AttrAngle2, AttrLength2, static_cast<QPointF>(spline.GetP1()),
+                 Set(first,
+                     AttrAngle2,
+                     AttrLength2,
+                     static_cast<QPointF>(spline.GetP1()),
                      static_cast<QPointF>(spline.GetP2()) + shift);
                  first.setAttribute(AttrAngle1, Opposite(first.attribute(AttrAngle2)));
-                 Set(second, AttrAngle1, AttrLength1, static_cast<QPointF>(spline.GetP4()),
+                 Set(second,
+                     AttrAngle1,
+                     AttrLength1,
+                     static_cast<QPointF>(spline.GetP4()),
                      static_cast<QPointF>(spline.GetP3()) + shift);
                  second.setAttribute(AttrAngle2, Opposite(second.attribute(AttrAngle1)));
              });
@@ -1025,8 +1117,8 @@ auto VFunctionKeys::PinSpec() -> VFunctionSpec
     VFunctionSpec spec;
     spec.help = tr("Vastgezette punten blijven staan bij Move en Stretch, ook als ze van een verplaatst punt afhangen. "
                    "Het vastzetten geldt tot u het patroon sluit.");
-    spec.fields = {ObjectsField(), Choice(QStringLiteral("way"), tr("Actie"),
-                                          {tr("Vastzetten"), tr("Losmaken"), tr("Alles losmaken")})};
+    spec.fields = {ObjectsField(),
+                   Choice(QStringLiteral("way"), tr("Actie"), {tr("Vastzetten"), tr("Losmaken"), tr("Alles losmaken")})};
     spec.apply = [this](const Values &values) -> QString
     {
         const int way = values.Choice(QStringLiteral("way"));
@@ -1058,11 +1150,13 @@ auto VFunctionKeys::PinSpec() -> VFunctionSpec
 auto VFunctionKeys::StretchSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Het vaste punt blijft staan, het trekpunt schuift over X en Y. De gekozen punten daartussen schuiven "
-                   "naar verhouding mee. Punten die met Pin vastgezet zijn, blijven staan.");
+    spec.help = tr(
+        "Het vaste punt blijft staan, het trekpunt schuift over X en Y. De gekozen punten daartussen schuiven "
+        "naar verhouding mee. Punten die met Pin vastgezet zijn, blijven staan.");
     spec.fields = {PointField(QStringLiteral("fixed"), tr("Vast punt")),
                    PointField(QStringLiteral("moving"), tr("Trekpunt")),
-                   {QStringLiteral("objects"), tr("Meerekken"), VFieldType::Objects, {}, {}, true}, WholePieceField(),
+                   {QStringLiteral("objects"), tr("Meerekken"), VFieldType::Objects, {}, {}, true},
+                   WholePieceField(),
                    Plain(QStringLiteral("x"), tr("X (rechts +)"), QStringLiteral("0")),
                    Plain(QStringLiteral("y"), tr("Y (omhoog +)"), QStringLiteral("0"))};
     spec.apply = [this](const Values &values) -> QString
@@ -1113,8 +1207,9 @@ auto VFunctionKeys::StretchSpec() -> VFunctionSpec
 auto VFunctionKeys::MergeSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Kies twee curves die op elkaar aansluiten, of drie punten van twee rechte lijnen (A - B en B - C). De "
-                   "oude lijnen blijven verborgen bewaard, omdat formules ze kunnen gebruiken.");
+    spec.help = tr(
+        "Kies twee curves die op elkaar aansluiten, of drie punten van twee rechte lijnen (A - B en B - C). De "
+        "oude lijnen blijven verborgen bewaard, omdat formules ze kunnen gebruiken.");
     spec.fields = {{QStringLiteral("curve1"), tr("Eerste curve"), VFieldType::Curve, {}, {}, true},
                    {QStringLiteral("curve2"), tr("Tweede curve"), VFieldType::Curve, {}, {}, true},
                    PointField(QStringLiteral("a"), tr("Of lijnen: punt A"), true),
@@ -1139,7 +1234,7 @@ auto VFunctionKeys::MergeSpec() -> VFunctionSpec
                      QPointF foot;
                      const QPointF middle = Position(b);
                      if (line.intersects(QLineF(middle, middle + line.normalVector().p2() - line.p1()), &foot)
-                         != QLineF::NoIntersection
+                             != QLineF::NoIntersection
                          && ToUnit(QLineF(middle, foot).length()) > 0.05)
                      {
                          result = tr("Let op: punt B ligt %1 naast de nieuwe rechte lijn.")
@@ -1246,8 +1341,9 @@ auto VFunctionKeys::SectionSpec() -> VFunctionSpec
 auto VFunctionKeys::AdjustSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Verlengt of verkort twee lijnen tot hun snijpunt. Van elke lijn blijft het eerste punt staan en komt "
-                   "het tweede uiteinde op het snijpunt.");
+    spec.help = tr(
+        "Verlengt of verkort twee lijnen tot hun snijpunt. Van elke lijn blijft het eerste punt staan en komt "
+        "het tweede uiteinde op het snijpunt.");
     spec.fields = {PointField(QStringLiteral("a1"), tr("Lijn 1: vast punt")),
                    PointField(QStringLiteral("a2"), tr("Lijn 1: uiteinde")),
                    PointField(QStringLiteral("b1"), tr("Lijn 2: vast punt")),
@@ -1283,9 +1379,12 @@ auto VFunctionKeys::DeletionSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.help = tr("Een punt of curve is alleen te verwijderen als niets anders ervan afhangt.");
-    spec.fields = {Choice(QStringLiteral("what"), tr("Verwijderen"),
-                          {tr("Punten en curves"), tr("Rechte lijn tussen twee punten"),
-                           tr("Alle knipjes van een deel"), tr("Tekst van een deel")}),
+    spec.fields = {Choice(QStringLiteral("what"),
+                          tr("Verwijderen"),
+                          {tr("Punten en curves"),
+                           tr("Rechte lijn tussen twee punten"),
+                           tr("Alle knipjes van een deel"),
+                           tr("Tekst van een deel")}),
                    {QStringLiteral("objects"), tr("Punten en curves"), VFieldType::Objects, {}, {}, true},
                    PointField(QStringLiteral("p1"), tr("Lijn: eerste punt"), true),
                    PointField(QStringLiteral("p2"), tr("Lijn: tweede punt"), true),
@@ -1301,7 +1400,8 @@ auto VFunctionKeys::DeletionSpec() -> VFunctionSpec
                      { edit.RemoveLine(values.Id(QStringLiteral("p1")), values.Id(QStringLiteral("p2"))); });
                 return {};
             case 2:
-                EditPiece(values.Id(QStringLiteral("piece")), tr("knipjes verwijderen"),
+                EditPiece(values.Id(QStringLiteral("piece")),
+                          tr("knipjes verwijderen"),
                           [](VPiece &piece)
                           {
                               for (int i = 0; i < piece.GetPath().CountNodes(); ++i)
@@ -1311,7 +1411,8 @@ auto VFunctionKeys::DeletionSpec() -> VFunctionSpec
                           });
                 return {};
             case 3:
-                EditPiece(values.Id(QStringLiteral("piece")), tr("tekst verwijderen"),
+                EditPiece(values.Id(QStringLiteral("piece")),
+                          tr("tekst verwijderen"),
                           [](VPiece &piece)
                           {
                               piece.GetPieceLabelData().SetEnabled(false);
@@ -1361,9 +1462,12 @@ auto VFunctionKeys::DeletionSpec() -> VFunctionSpec
 auto VFunctionKeys::HandleSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Toevoegen: maakt van een rechte lijn een curve met twee buigpunten. Verwijderen: maakt een curve weer "
-                   "recht tussen haar punten.");
-    spec.fields = {Choice(QStringLiteral("way"), tr("Actie"), {tr("Buigpunten toevoegen"), tr("Buigpunten verwijderen")}),
+    spec.help = tr(
+        "Toevoegen: maakt van een rechte lijn een curve met twee buigpunten. Verwijderen: maakt een curve weer "
+        "recht tussen haar punten.");
+    spec.fields = {Choice(QStringLiteral("way"),
+                          tr("Actie"),
+                          {tr("Buigpunten toevoegen"), tr("Buigpunten verwijderen")}),
                    PointField(QStringLiteral("p1"), tr("Lijn: beginpunt"), true),
                    PointField(QStringLiteral("p2"), tr("Lijn: eindpunt"), true),
                    {QStringLiteral("curve"), tr("Curve (bij verwijderen)"), VFieldType::Curve, {}, {}, true}};
@@ -1404,8 +1508,9 @@ auto VFunctionKeys::HandleSpec() -> VFunctionSpec
                  {
                      throw VException(tr("Deze curve heeft geen eigen buigpunten."));
                  }
-                 QDomElement target = type == QLatin1String("simpleInteractive") ? element
-                                                                                 : element.firstChildElement(TagPathPoint);
+                 QDomElement target = type == QLatin1String("simpleInteractive")
+                                          ? element
+                                          : element.firstChildElement(TagPathPoint);
                  while (!target.isNull())
                  {
                      target.setAttribute(AttrLength1, QStringLiteral("0"));

@@ -27,12 +27,12 @@
 #ifndef VASSEMBLYDIALOGS_H
 #define VASSEMBLYDIALOGS_H
 
+#include <functional>
 #include <QDialog>
 #include <QLineF>
 #include <QPointF>
 #include <QStringList>
 #include <QVector>
-#include <functional>
 
 #include "../vmisc/def.h"
 
@@ -70,7 +70,11 @@ class VSeamTableDialog : public QDialog
     Q_OBJECT // NOLINT
 
 public:
-    VSeamTableDialog(bool compare, VPattern *doc, const VContainer *data, VSizeWalker walker, int baseSize,
+    VSeamTableDialog(bool compare,
+                     VPattern *doc,
+                     const VContainer *data,
+                     VSizeWalker walker,
+                     int baseSize,
                      QWidget *parent = nullptr);
     ~VSeamTableDialog() override = default;
 
@@ -167,8 +171,10 @@ class VCorrespondenceDialog : public QDialog
     Q_OBJECT // NOLINT
 
 public:
-    VCorrespondenceDialog(const QStringList &sizes, const QHash<quint32, QStringList> &current,
-                          const QVector<QPair<quint32, QString>> &pieces, QWidget *parent = nullptr);
+    VCorrespondenceDialog(const QStringList &sizes,
+                          const QHash<quint32, QStringList> &current,
+                          const QVector<QPair<quint32, QString>> &pieces,
+                          QWidget *parent = nullptr);
     ~VCorrespondenceDialog() override = default;
 
     /** @brief Only the pieces that are not used in every size. */

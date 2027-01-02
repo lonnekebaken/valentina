@@ -44,11 +44,11 @@ struct VContourItem
     quint32 object{0}; // id of the drawing object
     bool curve{false};
     bool reverse{false};
-    quint32 model{0};      // id of the node, 0 for a new one
-    QDomElement node{};    // tag with the seam and notch settings, null for a new one
-    bool notch{false};     // ask for a notch on a new node
-    QString modelType{};   // type of the modeling object when the new curve is of another type
-    bool fresh{false};     // not in the old contour
+    quint32 model{0};    // id of the node, 0 for a new one
+    QDomElement node{};  // tag with the seam and notch settings, null for a new one
+    bool notch{false};   // ask for a notch on a new node
+    QString modelType{}; // type of the modeling object when the new curve is of another type
+    bool fresh{false};   // not in the old contour
     // Seam allowance formulas that replace the ones in the node. Empty for a new point: take over from its neighbours.
     QString before{};
     QString after{};
@@ -90,8 +90,7 @@ public:
     auto Inserted(int index, bool forward, const VContourItems &points) const -> VContourItems;
     static auto Objects(const VContourItems &items, const QVector<VContourPath> &paths = {}) -> QVector<quint32>;
     static auto Mapped(const VContourItems &items, const QHash<quint32, quint32> &ids) -> VContourItems;
-    static auto Mapped(const QVector<VContourPath> &paths, const QHash<quint32, quint32> &ids)
-        -> QVector<VContourPath>;
+    static auto Mapped(const QVector<VContourPath> &paths, const QHash<quint32, quint32> &ids) -> QVector<VContourPath>;
     static auto Reversed(const VContourItems &items) -> VContourItems;
     static auto NewPoint(quint32 object, bool notch = false) -> VContourItem;
     /** @brief Seam allowance of a point for the edge before or after it. */
@@ -119,8 +118,15 @@ public:
      * @param shift formula of the distance from the contour to the new point. Empty: stay on the contour.
      * @param back move towards the fold line (and over it) or away from it.
      */
-    auto FoldedPoint(int index, bool forward, const QString &axis, qreal axisAngle, const QString &distance,
-                     qreal value, int side, const QString &shift, bool back = true) const -> quint32;
+    auto FoldedPoint(int index,
+                     bool forward,
+                     const QString &axis,
+                     qreal axisAngle,
+                     const QString &distance,
+                     qreal value,
+                     int side,
+                     const QString &shift,
+                     bool back = true) const -> quint32;
 
     /** @brief Writes a new piece with the settings of this one. */
     auto CreatePiece(const QString &name, const VContourItems &items, const QVector<VContourPath> &paths) -> quint32;

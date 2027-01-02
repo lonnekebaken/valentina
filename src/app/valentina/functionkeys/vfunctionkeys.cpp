@@ -147,7 +147,9 @@ VFunctionKeys::VFunctionKeys(VFunctionKeysHost host)
     for (int i = 0; i < m_tabs->count(); ++i)
     {
         auto *shortcut = new QShortcut(QKeySequence(Qt::Key_F1 + i), m_host.window);
-        connect(shortcut, &QShortcut::activated, this,
+        connect(shortcut,
+                &QShortcut::activated,
+                this,
                 [this, i]()
                 {
                     m_bar->show();
@@ -157,7 +159,9 @@ VFunctionKeys::VFunctionKeys(VFunctionKeysHost host)
 
     m_host.window->addToolBarBreak(Qt::TopToolBarArea);
     m_host.window->addToolBar(Qt::TopToolBarArea, m_bar);
-    connect(m_host.doc, &VPattern::FullUpdateFromFile, this,
+    connect(m_host.doc,
+            &VPattern::FullUpdateFromFile,
+            this,
             [this]()
             {
                 if (!m_busy)
@@ -197,7 +201,9 @@ void VFunctionKeys::AddTool(const QString &name, const QString &toolTip, const s
     QAction *action = bar->addAction(name);
     action->setObjectName(QStringLiteral("functionKey_%1_%2").arg(m_tabs->count()).arg(name));
     action->setToolTip(QStringLiteral("<b>%1</b><br/>%2").arg(name.toHtmlEscaped(), toolTip.toHtmlEscaped()));
-    connect(action, &QAction::triggered, this,
+    connect(action,
+            &QAction::triggered,
+            this,
             [this, run]()
             {
                 if (VAbstractValApplication::VApp()->getOpeningPattern())
@@ -218,7 +224,8 @@ void VFunctionKeys::AddTool(const QString &name, const QString &toolTip, const s
 //---------------------------------------------------------------------------------------------------------------------
 void VFunctionKeys::AddExisting(const QString &name, const QString &toolTip, const QString &action)
 {
-    AddTool(name, toolTip,
+    AddTool(name,
+            toolTip,
             [this, action]()
             {
                 if (!m_dialog.isNull())
@@ -233,7 +240,8 @@ void VFunctionKeys::AddExisting(const QString &name, const QString &toolTip, con
 //---------------------------------------------------------------------------------------------------------------------
 void VFunctionKeys::AddForm(const QString &name, const QString &toolTip, const std::function<VFunctionSpec()> &spec)
 {
-    AddTool(name, toolTip,
+    AddTool(name,
+            toolTip,
             [this, name, toolTip, spec]()
             {
                 VFunctionSpec form = spec();
@@ -531,7 +539,8 @@ void VFunctionKeys::PlacePoints(VPatternEdit &edit, const QHash<quint32, QPointF
             const QPointF difference = i.value() - Position(i.key());
             if (qAbs(difference.x()) > 0.005 || qAbs(difference.y()) > 0.005)
             {
-                edit.Shift(i.key(), QString::number(ToUnit(difference.x()), 'f', 6),
+                edit.Shift(i.key(),
+                           QString::number(ToUnit(difference.x()), 'f', 6),
                            QString::number(-ToUnit(difference.y()), 'f', 6));
                 changed = true;
             }
@@ -597,8 +606,7 @@ auto VFunctionKeys::OriginalField() -> VFunctionField
 //---------------------------------------------------------------------------------------------------------------------
 auto VFunctionKeys::Evolution() const -> VEvolution
 {
-    return VEvolution::FromDescription(
-        VPatternEdit::Increments(m_host.doc).value(VEvolution::SizeVariable()).second);
+    return VEvolution::FromDescription(VPatternEdit::Increments(m_host.doc).value(VEvolution::SizeVariable()).second);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -622,9 +630,8 @@ auto VFunctionKeys::SizeNames() const -> QStringList
 //---------------------------------------------------------------------------------------------------------------------
 auto VFunctionKeys::CurrentSize() const -> int
 {
-    return Evolution().IsValid()
-               ? VPatternEdit::Increments(m_host.doc).value(VEvolution::SizeVariable()).first.toInt()
-               : m_host.dimensionIndex();
+    return Evolution().IsValid() ? VPatternEdit::Increments(m_host.doc).value(VEvolution::SizeVariable()).first.toInt()
+                                 : m_host.dimensionIndex();
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -741,7 +748,8 @@ void VFunctionKeys::SetGrowth(VPatternEdit &edit, const Growth &targets)
         for (const bool x : {true, false})
         {
             const QVector<qreal> values = x ? rulesX.value(id) : rulesY.value(id);
-            edit.SetIncrement(VEvolution::RuleVariable(id, x), VEvolution::RuleFormula(values),
+            edit.SetIncrement(VEvolution::RuleVariable(id, x),
+                              VEvolution::RuleFormula(values),
                               VEvolution::RuleDescription(names.value(id), x, values));
         }
     };
@@ -752,8 +760,8 @@ void VFunctionKeys::SetGrowth(VPatternEdit &edit, const Growth &targets)
         names.insert(i.key(), Name(i.key()));
         for (const bool x : {true, false})
         {
-            QVector<qreal> values =
-                VEvolution::RuleValues(increments.value(VEvolution::RuleVariable(i.key(), x)).second);
+            QVector<qreal> values = VEvolution::RuleValues(
+                increments.value(VEvolution::RuleVariable(i.key(), x)).second);
             values.resize(count);
             (x ? rulesX : rulesY).insert(i.key(), values);
         }
@@ -789,7 +797,8 @@ void VFunctionKeys::SetGrowth(VPatternEdit &edit, const Growth &targets)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-void VFunctionKeys::ReplaceEvolution(VPatternEdit &edit, const VEvolution &evolution,
+void VFunctionKeys::ReplaceEvolution(VPatternEdit &edit,
+                                     const VEvolution &evolution,
                                      const std::function<QVector<qreal>(const QVector<qreal> &)> &convert)
 {
     const VIncrementStates increments = VPatternEdit::Increments(m_host.doc);
@@ -868,7 +877,8 @@ void VFunctionKeys::ShowNest(bool show)
     if (SizeNames().size() < 2)
     {
         m_showNest = false;
-        QMessageBox::information(m_host.window, tr("Nest Visualization"),
+        QMessageBox::information(m_host.window,
+                                 tr("Nest Visualization"),
                                  tr("Er zijn geen maten om te tonen. Importeer een maattabel met F7 - Imp. EVT of "
                                     "gebruik een maattabel met meerdere maten."));
         return;

@@ -98,8 +98,10 @@ auto Buttons(QDialog *dialog, const QString &accept, const QString &name) -> QDi
 //---------------------------------------------------------------------------------------------------------------------
 void ExportTable(const QTableWidget *table, const QString &name, QWidget *parent)
 {
-    const QString fileName = QFileDialog::getSaveFileName(
-        parent, VVariantDialog::tr("Opslaan als CSV"), name + QStringLiteral(".csv"), QStringLiteral("CSV (*.csv)"));
+    const QString fileName = QFileDialog::getSaveFileName(parent,
+                                                          VVariantDialog::tr("Opslaan als CSV"),
+                                                          name + QStringLiteral(".csv"),
+                                                          QStringLiteral("CSV (*.csv)"));
     if (fileName.isEmpty())
     {
         return;
@@ -142,8 +144,7 @@ void ExportTable(const QTableWidget *table, const QString &name, QWidget *parent
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-auto VSeam::Points(const VContainer *data, quint32 piece, quint32 from, quint32 to, bool backwards)
-    -> QVector<QPointF>
+auto VSeam::Points(const VContainer *data, quint32 piece, quint32 from, quint32 to, bool backwards) -> QVector<QPointF>
 {
     const QVector<VPieceNode> nodes = data->GetPiece(piece).GetPath().GetNodes();
     const int first = VPiecePath::indexOfNode(nodes, backwards ? to : from);
@@ -244,8 +245,8 @@ void VSeam::FillNodes(QComboBox *combo, const VContainer *data, quint32 piece)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-VSeamTableDialog::VSeamTableDialog(bool compare, VPattern *doc, const VContainer *data, VSizeWalker walker,
-                                   int baseSize, QWidget *parent)
+VSeamTableDialog::VSeamTableDialog(
+    bool compare, VPattern *doc, const VContainer *data, VSizeWalker walker, int baseSize, QWidget *parent)
   : QDialog(parent),
     m_compare(compare),
     m_doc(doc),
@@ -316,7 +317,9 @@ VSeamTableDialog::VSeamTableDialog(bool compare, VPattern *doc, const VContainer
     FillNodes();
     connect(m_piece, QOverload<int>::of(&QComboBox::currentIndexChanged), this, FillNodes);
     connect(add, &QPushButton::clicked, this, &VSeamTableDialog::AddSeam);
-    connect(remove, &QPushButton::clicked, this,
+    connect(remove,
+            &QPushButton::clicked,
+            this,
             [this]()
             {
                 if (const int current = m_table->currentRow(); current >= 0 && current < m_seams.size())
@@ -325,7 +328,9 @@ VSeamTableDialog::VSeamTableDialog(bool compare, VPattern *doc, const VContainer
                     Calculate();
                 }
             });
-    connect(csv, &QPushButton::clicked, this,
+    connect(csv,
+            &QPushButton::clicked,
+            this,
             [this]() { ExportTable(m_table, m_compare ? tr("naadvergelijking") : tr("naadlengte"), this); });
 }
 
@@ -469,11 +474,12 @@ VAssembleDialog::VAssembleDialog(bool walk, VPattern *doc, const VContainer *dat
     resize(820, 680);
 
     auto *layout = new QVBoxLayout(this);
-    auto *help = new QLabel(walk ? tr("Kies van beide delen de naad. Met de schuif rolt deel 2 langs de naad van deel 1. "
-                                      "Het patroon zelf verandert niet.")
-                                 : tr("Kies van beide delen de naad. Deel 2 wordt tegen deel 1 gelegd. Het patroon zelf "
-                                      "verandert niet."),
-                            this);
+    auto *help
+        = new QLabel(walk ? tr("Kies van beide delen de naad. Met de schuif rolt deel 2 langs de naad van deel 1. "
+                               "Het patroon zelf verandert niet.")
+                          : tr("Kies van beide delen de naad. Deel 2 wordt tegen deel 1 gelegd. Het patroon zelf "
+                               "verandert niet."),
+                     this);
     help->setWordWrap(true);
     layout->addWidget(help);
 
@@ -481,7 +487,9 @@ VAssembleDialog::VAssembleDialog(bool walk, VPattern *doc, const VContainer *dat
     for (int i = 0; i < 2; ++i)
     {
         Side &side = m_sides[i]; // NOLINT
-        side = {new QComboBox(this), new QComboBox(this), new QComboBox(this),
+        side = {new QComboBox(this),
+                new QComboBox(this),
+                new QComboBox(this),
                 new QCheckBox(tr("andere kant om"), this)};
         const QString number = QString::number(i + 1);
         side.piece->setObjectName(QStringLiteral("piece") + number);
@@ -505,7 +513,9 @@ VAssembleDialog::VAssembleDialog(bool walk, VPattern *doc, const VContainer *dat
             side.to->setCurrentIndex(qMin(1, side.to->count() - 1));
         };
         FillNodes();
-        connect(side.piece, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+        connect(side.piece,
+                QOverload<int>::of(&QComboBox::currentIndexChanged),
+                this,
                 [this, FillNodes]()
                 {
                     FillNodes();
@@ -561,7 +571,10 @@ void VAssembleDialog::Update(bool fit)
             m_info->setText(tr("Kies twee patroondelen."));
             return;
         }
-        seams[i] = VSeam::Points(m_data, piece, side.from->currentData().toUInt(), side.to->currentData().toUInt(),
+        seams[i] = VSeam::Points(m_data,
+                                 piece,
+                                 side.from->currentData().toUInt(),
+                                 side.to->currentData().toUInt(),
                                  side.backwards->isChecked());
         contours[i] = m_data->GetPiece(piece).MainPathPath(m_data);
         if (seams[i].size() < 2)
@@ -708,7 +721,8 @@ void VVariantDialog::Save()
         const int quantity = m_table->item(row, 2)->text().toInt(&ok);
         if (!ok || quantity < 1 || quantity > 999)
         {
-            QMessageBox::warning(this, windowTitle(),
+            QMessageBox::warning(this,
+                                 windowTitle(),
                                  tr("Het aantal bij %1 moet een getal van 1 tot 999 zijn.")
                                      .arg(m_table->item(row, 0)->text()));
             return;
@@ -755,8 +769,10 @@ void VVariantDialog::Save()
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-VCorrespondenceDialog::VCorrespondenceDialog(const QStringList &sizes, const QHash<quint32, QStringList> &current,
-                                             const QVector<QPair<quint32, QString>> &pieces, QWidget *parent)
+VCorrespondenceDialog::VCorrespondenceDialog(const QStringList &sizes,
+                                             const QHash<quint32, QStringList> &current,
+                                             const QVector<QPair<quint32, QString>> &pieces,
+                                             QWidget *parent)
   : QDialog(parent),
     m_sizes(sizes),
     m_table(new QTableWidget(static_cast<int>(pieces.size()), static_cast<int>(sizes.size()), this))
@@ -765,9 +781,10 @@ VCorrespondenceDialog::VCorrespondenceDialog(const QStringList &sizes, const QHa
     setWindowTitle(tr("Size Correspondence - delen per maat"));
     resize(620, 360);
     auto *layout = new QVBoxLayout(this);
-    auto *help = new QLabel(tr("Vink aan in welke maten een patroondeel gebruikt wordt. In de andere maten gaat het deel "
-                               "automatisch uit de lay-out."),
-                            this);
+    auto *help
+        = new QLabel(tr("Vink aan in welke maten een patroondeel gebruikt wordt. In de andere maten gaat het deel "
+                        "automatisch uit de lay-out."),
+                     this);
     help->setWordWrap(true);
     layout->addWidget(help);
 

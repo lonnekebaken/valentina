@@ -33,10 +33,10 @@
 #include <QUuid>
 #include <QtMath>
 
-#include "../vmisc/exception/vexception.h"
 #include "../ifc/ifcdef.h"
 #include "../vgeometry/vabstractcurve.h"
 #include "../vgeometry/vpointf.h"
+#include "../vmisc/exception/vexception.h"
 #include "../vmisc/vabstractvalapplication.h"
 #include "../vpatterndb/vcontainer.h"
 #include "../vpatterndb/vpiece.h"
@@ -45,9 +45,9 @@
 
 namespace
 {
-const QString tagDetail = QStringLiteral("detail"); // NOLINT
-const QString attrBefore = QStringLiteral("before"); // NOLINT
-const QString attrAfter = QStringLiteral("after"); // NOLINT
+const QString tagDetail = QStringLiteral("detail");    // NOLINT
+const QString attrBefore = QStringLiteral("before");   // NOLINT
+const QString attrAfter = QStringLiteral("after");     // NOLINT
 const QString attrReverse = QStringLiteral("reverse"); // NOLINT
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -537,15 +537,23 @@ auto VContourEdit::EdgePoint(int index, bool forward, const QString &distance, q
     {
         from = QString::number(VAbstractValApplication::VApp()->fromPixel(start), 'f', 4);
     }
-    const quint32 point = m_edit.CutCurve(
-        next.object, from.isEmpty() ? distance : QStringLiteral("%1 %2 (%3)").arg(from, sign, distance));
+    const quint32 point = m_edit.CutCurve(next.object,
+                                          from.isEmpty() ? distance
+                                                         : QStringLiteral("%1 %2 (%3)").arg(from, sign, distance));
     m_places.insert(point, forward ? pixels / length : 1 - pixels / length);
     return point;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-auto VContourEdit::FoldedPoint(int index, bool forward, const QString &axis, qreal axisAngle, const QString &distance,
-                               qreal value, int side, const QString &shift, bool back) const -> quint32
+auto VContourEdit::FoldedPoint(int index,
+                               bool forward,
+                               const QString &axis,
+                               qreal axisAngle,
+                               const QString &distance,
+                               qreal value,
+                               int side,
+                               const QString &shift,
+                               bool back) const -> quint32
 {
     const int count = static_cast<int>(m_items.size());
     const VContourItem &origin = m_items.at(index);
@@ -567,8 +575,9 @@ auto VContourEdit::FoldedPoint(int index, bool forward, const QString &axis, qre
     const VContourItem &next = m_items.at(neighbour);
 
     const QString away = QStringLiteral("%1 %2 90").arg(axis, side > 0 ? QStringLiteral("+") : QStringLiteral("-"));
-    const QString way = back ? QStringLiteral("%1 %2 90").arg(axis, side > 0 ? QStringLiteral("-") : QStringLiteral("+"))
-                             : away;
+    const QString way = back
+                            ? QStringLiteral("%1 %2 90").arg(axis, side > 0 ? QStringLiteral("-") : QStringLiteral("+"))
+                            : away;
     const auto Shifted = [this, &shift, &way](quint32 point) -> quint32
     { return shift.isEmpty() ? point : m_edit.EndLine(point, shift, way); };
 
@@ -589,8 +598,9 @@ auto VContourEdit::FoldedPoint(int index, bool forward, const QString &axis, qre
             const quint32 parallel = m_edit.EndLine(origin.object, distance, away);
             const QLineF line(helper.p2(), crossing);
             const bool opposite = line.length() > 0.01 && qCos(qDegreesToRadians(line.angle() - axisAngle)) < 0;
-            const quint32 point = m_edit.CurveIntersectAxis(
-                next.object, parallel, opposite ? QStringLiteral("%1 + 180").arg(axis) : axis);
+            const quint32 point = m_edit.CurveIntersectAxis(next.object,
+                                                            parallel,
+                                                            opposite ? QStringLiteral("%1 + 180").arg(axis) : axis);
             return Shifted(point);
         }
     }
@@ -683,8 +693,9 @@ auto VContourEdit::WriteNodes(const VContourItems &items, bool reuse) const -> Q
         }
         if (!item.modelType.isEmpty())
         {
-            node.setAttribute(AttrType, item.modelType == QLatin1String("modelingPath") ? QStringLiteral("NodeSplinePath")
-                                                                                          : QStringLiteral("NodeSpline"));
+            node.setAttribute(AttrType,
+                              item.modelType == QLatin1String("modelingPath") ? QStringLiteral("NodeSplinePath")
+                                                                              : QStringLiteral("NodeSpline"));
         }
 
         quint32 model = item.model;
@@ -761,9 +772,11 @@ void VContourEdit::PlaceLabels(QDomElement &detail, const QRectF &area) const
         {
             continue;
         }
-        for (const QString &pin :
-             {QStringLiteral("centerPin"), QStringLiteral("topPin"), QStringLiteral("bottomPin"),
-              QStringLiteral("topLeftPin"), QStringLiteral("bottomRightPin")})
+        for (const QString &pin : {QStringLiteral("centerPin"),
+                                   QStringLiteral("topPin"),
+                                   QStringLiteral("bottomPin"),
+                                   QStringLiteral("topLeftPin"),
+                                   QStringLiteral("bottomRightPin")})
         {
             child.removeAttribute(pin);
         }
@@ -795,9 +808,13 @@ auto VContourEdit::CreatePiece(const QString &name, const VContourItems &items, 
     -> quint32
 {
     QDomElement detail = m_detail.cloneNode(true).toElement();
-    for (const QString &tag :
-         {QStringLiteral("nodes"), QStringLiteral("csa"), QStringLiteral("iPaths"), QStringLiteral("pins"),
-          QStringLiteral("placeLabels"), VAbstractPattern::TagMirrorLine, VAbstractPattern::TagOffsetLines})
+    for (const QString &tag : {QStringLiteral("nodes"),
+                               QStringLiteral("csa"),
+                               QStringLiteral("iPaths"),
+                               QStringLiteral("pins"),
+                               QStringLiteral("placeLabels"),
+                               VAbstractPattern::TagMirrorLine,
+                               VAbstractPattern::TagOffsetLines})
     {
         if (const QDomElement child = detail.firstChildElement(tag); !child.isNull())
         {
@@ -806,7 +823,8 @@ auto VContourEdit::CreatePiece(const QString &name, const VContourItems &items, 
     }
 
     // A cut piece has its own middle. The place of points that are not parsed yet is not known.
-    const bool known = std::all_of(items.cbegin(), items.cend(),
+    const bool known = std::all_of(items.cbegin(),
+                                   items.cend(),
                                    [this](const VContourItem &item) { return IsParsed(item.object); });
     const QRectF area = QPolygonF(Polygon(known ? items : m_items)).boundingRect();
     PlaceLabels(detail, area);

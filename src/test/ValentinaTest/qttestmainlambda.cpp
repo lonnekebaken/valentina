@@ -54,6 +54,7 @@
 #include "tst_vboundary.h"
 #include "tst_vcommandline.h"
 #include "tst_vcommonsettings.h"
+#include "tst_vevolution.h"
 #include "tst_vshortcutresolver.h"
 #include "tst_vcontainer.h"
 #include "tst_vcubicbezierpath.h"
@@ -138,6 +139,7 @@ auto main(int argc, char **argv) -> int
     };
 
     ASSERT_TEST(new TST_FindPoint());
+    ASSERT_TEST(new TST_VEvolution());
     ASSERT_TEST(new TST_FormulaCache());
     ASSERT_TEST(new TST_FormulaCommands());
     ASSERT_TEST(new TST_FormulaHighlight());

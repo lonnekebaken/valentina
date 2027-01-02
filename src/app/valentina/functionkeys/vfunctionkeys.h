@@ -27,6 +27,7 @@
 #ifndef VFUNCTIONKEYS_H
 #define VFUNCTIONKEYS_H
 
+#include <functional>
 #include <QGraphicsObject>
 #include <QHash>
 #include <QMap>
@@ -35,7 +36,6 @@
 #include <QPointer>
 #include <QSet>
 #include <QVector>
-#include <functional>
 
 #include "../vmisc/def.h"
 #include "vcontouredit.h"
@@ -254,7 +254,8 @@ private:
     auto WalkSizes(const std::function<void(int)> &visitor) -> QStringList;
     auto MeasureGrowth(const QVector<quint32> &points) -> Growth;
     void SetGrowth(VPatternEdit &edit, const Growth &targets);
-    void ReplaceEvolution(VPatternEdit &edit, const VEvolution &evolution,
+    void ReplaceEvolution(VPatternEdit &edit,
+                          const VEvolution &evolution,
                           const std::function<QVector<qreal>(const QVector<qreal> &)> &convert);
     auto Correspondence() const -> QHash<quint32, QStringList>;
     void EditCorrespondence();

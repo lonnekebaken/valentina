@@ -69,9 +69,8 @@ auto VEvolution::FromFile(const QString &content) -> VEvolution
     static const QRegularExpression separators(QStringLiteral("[\\s;,]+"));
     static const QRegularExpression newLine(QStringLiteral("[\\r\\n]+"));
     static const QRegularExpression comment(QStringLiteral("^\\s*(#|//)"));
-    static const QRegularExpression keyword(
-        QStringLiteral("^(alpha|numeric|evt|evolution|size|sizes|maat|maten|end)$"),
-        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression keyword(QStringLiteral("^(alpha|numeric|evt|evolution|size|sizes|maat|maten|end)$"),
+                                            QRegularExpression::CaseInsensitiveOption);
 
     bool hasBase = false;
     const QStringList lines = content.split(newLine);

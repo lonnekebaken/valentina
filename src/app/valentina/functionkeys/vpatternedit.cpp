@@ -28,11 +28,11 @@
 
 #include <QRegularExpression>
 
-#include "../vmisc/exception/vexception.h"
 #include "../ifc/ifcdef.h"
 #include "../ifc/xml/vpatternblockmapper.h"
 #include "../vgeometry/vabstractcurve.h"
 #include "../vgeometry/vpointf.h"
+#include "../vmisc/exception/vexception.h"
 #include "../vmisc/vabstractapplication.h"
 #include "../vpatterndb/vcontainer.h"
 #include "../xml/vpattern.h"
@@ -177,8 +177,11 @@ auto AddTerm(const QString &formula, const QString &term) -> QString
 } // namespace
 
 //---------------------------------------------------------------------------------------------------------------------
-VPatternEditCommand::VPatternEditCommand(VPattern *doc, const QString &text, QVector<QDomElement> before,
-                                         QVector<QDomElement> after, const VIncrementStates &incrementsBefore,
+VPatternEditCommand::VPatternEditCommand(VPattern *doc,
+                                         const QString &text,
+                                         QVector<QDomElement> before,
+                                         QVector<QDomElement> after,
+                                         const VIncrementStates &incrementsBefore,
                                          const VIncrementStates &incrementsAfter)
   : VUndoCommand(doc),
     m_pattern(doc),
@@ -660,8 +663,10 @@ auto VPatternEdit::ObjectName(quint32 id) const -> QString
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-auto VPatternEdit::Operation(const QString &type, const QVector<quint32> &objects,
-                             const QMap<QString, QString> &attributes, quint32 *operationId) -> QHash<quint32, quint32>
+auto VPatternEdit::Operation(const QString &type,
+                             const QVector<quint32> &objects,
+                             const QMap<QString, QString> &attributes,
+                             quint32 *operationId) -> QHash<quint32, quint32>
 {
     QHash<quint32, quint32> ids;
     if (objects.isEmpty())
@@ -747,7 +752,8 @@ auto VPatternEdit::UsesText(const QString &text) const -> bool
     bool found = false;
     CollectAttributes(
         m_doc->documentElement(),
-        [&text, &re](const QString &value) { return value.contains(text) && value.contains(re); }, found);
+        [&text, &re](const QString &value) { return value.contains(text) && value.contains(re); },
+        found);
     return found;
 }
 
@@ -843,7 +849,8 @@ auto VPatternEdit::Wrap(quint32 id) -> QDomElement
     {
         for (const auto &attributes : {qMakePair(AttrPoint1, AttrName1), qMakePair(AttrPoint2, AttrName2)})
         {
-            if (tool.attribute(AttrType) == QLatin1String("trueDarts") && tool.attribute(attributes.first).toUInt() == id)
+            if (tool.attribute(AttrType) == QLatin1String("trueDarts")
+                && tool.attribute(attributes.first).toUInt() == id)
             {
                 tool.setAttribute(attributes.first, constructionId);
                 tool.setAttribute(attributes.second, constructionName);
@@ -1003,8 +1010,9 @@ auto VPatternEdit::Increments(const VPattern *doc) -> VIncrementStates
     QDomElement element = IncrementsTag(doc).firstChildElement(VAbstractPattern::TagIncrement);
     while (!element.isNull())
     {
-        states.insert(element.attribute(AttrName), VIncrementState(element.attribute(VAbstractPattern::AttrFormula),
-                                                                   element.attribute(AttrDescription)));
+        states.insert(element.attribute(AttrName),
+                      VIncrementState(element.attribute(VAbstractPattern::AttrFormula),
+                                      element.attribute(AttrDescription)));
         element = element.nextSiblingElement(VAbstractPattern::TagIncrement);
     }
     return states;

@@ -110,16 +110,20 @@ void VFunctionKeys::CreateF6()
     AddForm(QStringLiteral("Copy Grading"),
             tr("Kopieert de gradatiesprongen van een bronpunt naar andere punten, in X en Y."),
             [this]() { return CopyGradingSpec(true, true); });
-    AddForm(QStringLiteral("X Grading"), tr("Kopieert alleen de X-sprongen van een bronpunt naar andere punten."),
+    AddForm(QStringLiteral("X Grading"),
+            tr("Kopieert alleen de X-sprongen van een bronpunt naar andere punten."),
             [this]() { return CopyGradingSpec(true, false); });
-    AddForm(QStringLiteral("Y Grading"), tr("Kopieert alleen de Y-sprongen van een bronpunt naar andere punten."),
+    AddForm(QStringLiteral("Y Grading"),
+            tr("Kopieert alleen de Y-sprongen van een bronpunt naar andere punten."),
             [this]() { return CopyGradingSpec(false, true); });
-    AddForm(QStringLiteral("Proportional"), tr("Verdeelt de gradatie gelijkmatig tussen twee referentiepunten."),
+    AddForm(QStringLiteral("Proportional"),
+            tr("Verdeelt de gradatie gelijkmatig tussen twee referentiepunten."),
             [this]() { return ProportionalSpec(); });
     AddForm(QStringLiteral("Report Grading"),
             tr("Neemt de gradatie over op een gedraaid of gespiegeld patroondeel, met de juiste richting."),
             [this]() { return ReportGradingSpec(); });
-    AddForm(QStringLiteral("Orientation"), tr("Draait of spiegelt de gradatierichting (90° / Sym)."),
+    AddForm(QStringLiteral("Orientation"),
+            tr("Draait of spiegelt de gradatierichting (90° / Sym)."),
             [this]() { return GradeOrientationSpec(); });
     AddTool(QStringLiteral("Nest Visualization"),
             tr("Toont alle gegradeerde maten tegelijk over elkaar (F9), of verbergt ze weer (F10)."),
@@ -137,8 +141,9 @@ auto VFunctionKeys::ControlSpec() -> VFunctionSpec
 {
     const VEvolution evolution = RequireEvolution();
     VFunctionSpec spec;
-    spec.help = tr("De sprong is de verplaatsing ten opzichte van de vorige maat: X naar rechts, Y omhoog. De tabel toont ook "
-                   "de groei die een punt al door zijn constructie heeft.");
+    spec.help = tr(
+        "De sprong is de verplaatsing ten opzichte van de vorige maat: X naar rechts, Y omhoog. De tabel toont ook "
+        "de groei die een punt al door zijn constructie heeft.");
     spec.fields = {PointField(QStringLiteral("point"), tr("Punt")),
                    {QStringLiteral("table"), QString(), VFieldType::Table, {}, {}, false}};
     for (int i = 0; i < evolution.sizes.size(); ++i)
@@ -186,8 +191,7 @@ auto VFunctionKeys::ControlSpec() -> VFunctionSpec
         {
             growth.append(QPointF(x.at(i), y.at(i)));
         }
-        Edit(tr("gradatie"),
-             [this, point, &growth](VPatternEdit &edit) { SetGrowth(edit, Growth{{point, growth}}); });
+        Edit(tr("gradatie"), [this, point, &growth](VPatternEdit &edit) { SetGrowth(edit, Growth{{point, growth}}); });
         return tr("Gradatie opgeslagen. Druk op F9 om alle maten te zien.");
     };
     return spec;
@@ -260,8 +264,9 @@ auto VFunctionKeys::ProportionalSpec() -> VFunctionSpec
                  Growth targets = growth;
                  for (const quint32 id : std::as_const(points))
                  {
-                     const qreal part =
-                         qBound(0.0, QPointF::dotProduct(Position(id) - Position(p1), axis) / square, 1.0);
+                     const qreal part = qBound(0.0,
+                                               QPointF::dotProduct(Position(id) - Position(p1), axis) / square,
+                                               1.0);
                      QVector<QPointF> wanted;
                      for (int i = 0; i < growth.value(p1).size(); ++i)
                      {
@@ -281,8 +286,9 @@ auto VFunctionKeys::ReportGradingSpec() -> VFunctionSpec
 {
     RequireEvolution();
     VFunctionSpec spec;
-    spec.help = tr("Kies van het brondeel en het doeldeel dezelfde richting (van punt 1 naar punt 2). De draaiing volgt "
-                   "daaruit. Kies daarna het bronpunt en het doelpunt. Herhaal dat voor de andere punten.");
+    spec.help = tr(
+        "Kies van het brondeel en het doeldeel dezelfde richting (van punt 1 naar punt 2). De draaiing volgt "
+        "daaruit. Kies daarna het bronpunt en het doelpunt. Herhaal dat voor de andere punten.");
     spec.fields = {PointField(QStringLiteral("s1"), tr("Bron: richting punt 1")),
                    PointField(QStringLiteral("s2"), tr("Bron: richting punt 2")),
                    PointField(QStringLiteral("t1"), tr("Doel: richting punt 1")),
@@ -323,9 +329,14 @@ auto VFunctionKeys::GradeOrientationSpec() -> VFunctionSpec
 {
     RequireEvolution();
     VFunctionSpec spec;
-    spec.fields = {ObjectsField(), Choice(QStringLiteral("way"), tr("Richting"),
-                                          {tr("90° naar links"), tr("90° naar rechts"), tr("180°"),
-                                           tr("Sym X (links en rechts wisselen)"), tr("Sym Y (boven en onder wisselen)")})};
+    spec.fields = {ObjectsField(),
+                   Choice(QStringLiteral("way"),
+                          tr("Richting"),
+                          {tr("90° naar links"),
+                           tr("90° naar rechts"),
+                           tr("180°"),
+                           tr("Sym X (links en rechts wisselen)"),
+                           tr("Sym Y (boven en onder wisselen)")})};
     spec.apply = [this](const Values &values) -> QString
     {
         const int way = values.Choice(QStringLiteral("way"));
@@ -355,11 +366,14 @@ void VFunctionKeys::CreateF7()
     AddForm(QStringLiteral("Imp. EVT"),
             tr("Importeert een maattabel (.evt of .txt), bijvoorbeeld XS - XXL of 34 - 46."),
             [this]() { return ImportSizesSpec(); });
-    AddForm(QStringLiteral("Basic Size"), tr("Stelt de basismaat van het patroon in."),
+    AddForm(QStringLiteral("Basic Size"),
+            tr("Stelt de basismaat van het patroon in."),
             [this]() { return BasicSizeSpec(); });
-    AddForm(QStringLiteral("Add / Delete Size"), tr("Voegt extra maten toe aan de maattabel of verwijdert ze."),
+    AddForm(QStringLiteral("Add / Delete Size"),
+            tr("Voegt extra maten toe aan de maattabel of verwijdert ze."),
             [this]() { return ChangeSizesSpec(); });
-    AddTool(QStringLiteral("Size Correspondence"), tr("Bepaalt welke maat van welk patroondeel gebruikmaakt."),
+    AddTool(QStringLiteral("Size Correspondence"),
+            tr("Bepaalt welke maat van welk patroondeel gebruikmaakt."),
             [this]() { EditCorrespondence(); });
     AddForm(QStringLiteral("Shrinkage"),
             tr("Verwerkt het krimp- of rekpercentage van de stof in lengte en breedte."),
@@ -370,10 +384,15 @@ void VFunctionKeys::CreateF7()
 auto VFunctionKeys::ImportSizesSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Kies een bestand, of vul de maten zelf in. In een bestand staan de maten onder of naast elkaar. Een * bij "
-                   "een maat is de basismaat.");
-    spec.fields = {{QStringLiteral("file"), tr("Bestand"), VFieldType::File, {},
-                    {tr("Maattabellen (*.evt *.EVT *.txt *.TXT)"), tr("Alle bestanden (*)")}, true},
+    spec.help = tr(
+        "Kies een bestand, of vul de maten zelf in. In een bestand staan de maten onder of naast elkaar. Een * bij "
+        "een maat is de basismaat.");
+    spec.fields = {{QStringLiteral("file"),
+                    tr("Bestand"),
+                    VFieldType::File,
+                    {},
+                    {tr("Maattabellen (*.evt *.EVT *.txt *.TXT)"), tr("Alle bestanden (*)")},
+                    true},
                    TextField(QStringLiteral("sizes"), tr("Of maten"), QStringLiteral("XS S *M L XL XXL")),
                    TextField(QStringLiteral("base"), tr("Basismaat"))};
     spec.apply = [this](const Values &values) -> QString
@@ -416,7 +435,8 @@ auto VFunctionKeys::ImportSizesSpec() -> VFunctionSpec
              [this, &evolution](VPatternEdit &edit)
              {
                  const QStringList oldSizes = Evolution().sizes;
-                 ReplaceEvolution(edit, evolution,
+                 ReplaceEvolution(edit,
+                                  evolution,
                                   [&evolution, &oldSizes](const QVector<qreal> &old) -> QVector<qreal>
                                   {
                                       QVector<qreal> result;
@@ -448,9 +468,7 @@ auto VFunctionKeys::BasicSizeSpec() -> VFunctionSpec
     {
         VEvolution current = RequireEvolution();
         current.base = qMin(values.Choice(QStringLiteral("size")), static_cast<int>(current.sizes.size()) - 1);
-        Edit(tr("basismaat"),
-             [this, &current](VPatternEdit &edit)
-             { ReplaceEvolution(edit, current, {}); });
+        Edit(tr("basismaat"), [this, &current](VPatternEdit &edit) { ReplaceEvolution(edit, current, {}); });
         return tr("Basismaat is nu %1.").arg(current.sizes.at(current.base));
     };
     return spec;
@@ -461,7 +479,8 @@ auto VFunctionKeys::ChangeSizesSpec() -> VFunctionSpec
 {
     const VEvolution evolution = RequireEvolution();
     VFunctionSpec spec;
-    spec.help = tr("Een nieuwe maat krijgt een gradatie die in de reeks past: ertussenin, of één sprong verder aan het eind.");
+    spec.help = tr(
+        "Een nieuwe maat krijgt een gradatie die in de reeks past: ertussenin, of één sprong verder aan het eind.");
     spec.fields = {Choice(QStringLiteral("way"), tr("Actie"), {tr("Toevoegen"), tr("Verwijderen")}),
                    TextField(QStringLiteral("name"), tr("Nieuwe maat")),
                    Choice(QStringLiteral("place"), tr("Plaats"), {tr("na"), tr("voor")}),
@@ -486,7 +505,8 @@ auto VFunctionKeys::ChangeSizesSpec() -> VFunctionSpec
             Edit(tr("maat toevoegen"),
                  [this, &current, place](VPatternEdit &edit)
                  {
-                     ReplaceEvolution(edit, current,
+                     ReplaceEvolution(edit,
+                                      current,
                                       [place](const QVector<qreal> &old) -> QVector<qreal>
                                       {
                                           QVector<qreal> result = old;
@@ -510,7 +530,8 @@ auto VFunctionKeys::ChangeSizesSpec() -> VFunctionSpec
             Edit(tr("maat verwijderen"),
                  [this, &current, index](VPatternEdit &edit)
                  {
-                     ReplaceEvolution(edit, current,
+                     ReplaceEvolution(edit,
+                                      current,
                                       [index](const QVector<qreal> &old) -> QVector<qreal>
                                       {
                                           QVector<qreal> result = old;
@@ -582,14 +603,15 @@ auto VFunctionKeys::ShrinkageSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("Maakt een nieuw deel dat groter of kleiner is, zodat het na krimpen of rekken de juiste maat heeft. Krimpt "
-                   "de stof 3%, vul dan 3 in. Rekt de stof 3%, vul dan -3 in. Lengte is verticaal, breedte is horizontaal.");
-    spec.fields = {PieceField(),
-                   {QStringLiteral("length"), tr("Krimp in lengte (%)"), VFieldType::PlainFormula, QStringLiteral("3"), {},
-                    false},
-                   {QStringLiteral("width"), tr("Krimp in breedte (%)"), VFieldType::PlainFormula, QStringLiteral("2"), {},
-                    false},
-                   NameField(tr("Deel met krimp")), OriginalField()};
+    spec.help = tr(
+        "Maakt een nieuw deel dat groter of kleiner is, zodat het na krimpen of rekken de juiste maat heeft. Krimpt "
+        "de stof 3%, vul dan 3 in. Rekt de stof 3%, vul dan -3 in. Lengte is verticaal, breedte is horizontaal.");
+    spec.fields = {
+        PieceField(),
+        {QStringLiteral("length"), tr("Krimp in lengte (%)"), VFieldType::PlainFormula, QStringLiteral("3"), {}, false},
+        {QStringLiteral("width"), tr("Krimp in breedte (%)"), VFieldType::PlainFormula, QStringLiteral("2"), {}, false},
+        NameField(tr("Deel met krimp")),
+        OriginalField()};
     spec.apply = [this](const Values &values) -> QString
     {
         for (const QString &key : {QStringLiteral("length"), QStringLiteral("width")})
@@ -676,7 +698,8 @@ void VFunctionKeys::ShrinkPiece(VPatternEdit &edit, const Values &values)
             QVector<quint32> through;
             for (int i = 0; i <= parts; ++i)
             {
-                through.append(Scaled(edit.CutCurve(curve, QStringLiteral("%1*%2/%3").arg(Name(curve)).arg(i).arg(parts))));
+                through.append(
+                    Scaled(edit.CutCurve(curve, QStringLiteral("%1*%2/%3").arg(Name(curve)).arg(i).arg(parts))));
             }
             for (int i = 0; i <= parts; ++i)
             {
@@ -733,7 +756,8 @@ void VFunctionKeys::ShrinkPiece(VPatternEdit &edit, const Values &values)
 void VFunctionKeys::CreateF8()
 {
     AddTab(tr("F8 Measurement & Assembly").replace(QChar('&'), QStringLiteral("&&")));
-    AddForm(QStringLiteral("Length Measure"), tr("Meet de lengte van een lijn of curve en het verschil tussen de maten."),
+    AddForm(QStringLiteral("Length Measure"),
+            tr("Meet de lengte van een lijn of curve en het verschil tussen de maten."),
             [this]() { return LengthSpec(); });
 
     const auto Walker = [this]() -> VSizeWalker
@@ -741,14 +765,17 @@ void VFunctionKeys::CreateF8()
     for (const bool compare : {false, true})
     {
         AddTool(compare ? QStringLiteral("Spreadsheet") : QStringLiteral("Seam Length"),
-                compare ? tr("Opent een meettabel om gemeten naden naast elkaar te vergelijken, zoals armsgat en mouwkop.")
-                        : tr("Berekent de som van meerdere naadlijnen."),
+                compare
+                    ? tr("Opent een meettabel om gemeten naden naast elkaar te vergelijken, zoals armsgat en mouwkop.")
+                    : tr("Berekent de som van meerdere naadlijnen."),
                 [this, compare, Walker]()
                 {
                     m_host.prepare(true);
-                    auto *dialog =
-                        new VSeamTableDialog(compare, m_host.doc, m_host.data, Walker(), BaseSize(), m_host.window);
-                    connect(m_host.sceneDetails, &VMainGraphicsScene::ChoosedObject, dialog,
+                    auto *dialog
+                        = new VSeamTableDialog(compare, m_host.doc, m_host.data, Walker(), BaseSize(), m_host.window);
+                    connect(m_host.sceneDetails,
+                            &VMainGraphicsScene::ChoosedObject,
+                            dialog,
                             &VSeamTableDialog::ObjectChosen);
                     ShowDialog(dialog);
                 });
@@ -786,7 +813,8 @@ void VFunctionKeys::CreateF8()
 auto VFunctionKeys::LengthSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.help = tr("Kies twee punten voor een rechte lijn, of een curve. Met maten in het patroon ziet u de lengte per maat.");
+    spec.help = tr(
+        "Kies twee punten voor een rechte lijn, of een curve. Met maten in het patroon ziet u de lengte per maat.");
     spec.fields = {PointField(QStringLiteral("p1"), tr("Eerste punt"), true),
                    PointField(QStringLiteral("p2"), tr("Tweede punt"), true),
                    {QStringLiteral("curve"), tr("Of een curve"), VFieldType::Curve, {}, {}, true}};
@@ -812,7 +840,8 @@ auto VFunctionKeys::LengthSpec() -> VFunctionSpec
 auto VFunctionKeys::AngleAreaSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
-    spec.fields = {Choice(QStringLiteral("what"), tr("Meten"),
+    spec.fields = {Choice(QStringLiteral("what"),
+                          tr("Meten"),
                           {tr("Hoek tussen twee lijnen"), tr("Oppervlakte van een patroondeel")}),
                    PointField(QStringLiteral("a1"), tr("Lijn 1: van"), true),
                    PointField(QStringLiteral("a2"), tr("Lijn 1: tot"), true),
@@ -831,8 +860,7 @@ auto VFunctionKeys::AngleAreaSpec() -> VFunctionSpec
             const QStringList sizes = WalkSizes(
                 [this, a1, a2, b1, b2, &results](int)
                 {
-                    const qreal angle =
-                        QLineF(Position(a1), Position(a2)).angleTo(QLineF(Position(b1), Position(b2)));
+                    const qreal angle = QLineF(Position(a1), Position(a2)).angleTo(QLineF(Position(b1), Position(b2)));
                     results.append(angle > 180 ? 360 - angle : angle);
                 });
             return SizeTable(sizes, results, BaseSize(), tr("graden"));
@@ -864,10 +892,9 @@ auto VFunctionKeys::AngleAreaSpec() -> VFunctionSpec
                 }
                 results.append(SquareCm(seam));
                 QVector<QPointF> cut;
-                const QVector<VLayoutPoint> cutPoints =
-                    piece.IsSeamAllowance() && !piece.IsSeamAllowanceBuiltIn()
-                        ? piece.FullSeamAllowancePoints(m_host.data)
-                        : points;
+                const QVector<VLayoutPoint> cutPoints = piece.IsSeamAllowance() && !piece.IsSeamAllowanceBuiltIn()
+                                                            ? piece.FullSeamAllowancePoints(m_host.data)
+                                                            : points;
                 for (const VLayoutPoint &point : cutPoints)
                 {
                     cut.append(point);

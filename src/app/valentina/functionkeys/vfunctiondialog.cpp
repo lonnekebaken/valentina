@@ -42,12 +42,12 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-#include "../vmisc/exception/vexception.h"
 #include "../ifc/exception/vexceptionbadid.h"
 #include "../qmuparser/qmuparsererror.h"
 #include "../qmuparser/qmutokenparser.h"
 #include "../vgeometry/vabstractcurve.h"
 #include "../vgeometry/vpointf.h"
+#include "../vmisc/exception/vexception.h"
 #include "../vmisc/vabstractvalapplication.h"
 #include "../vmisc/vcommonsettings.h"
 #include "../vpatterndb/calculator.h"
@@ -99,8 +99,7 @@ void Select(QComboBox *combo, quint32 id)
 } // namespace
 
 //---------------------------------------------------------------------------------------------------------------------
-VFunctionValues::VFunctionValues(QHash<QString, QVariant> values, QHash<QString, QString> labels,
-                                 const VContainer *data)
+VFunctionValues::VFunctionValues(QHash<QString, QVariant> values, QHash<QString, QString> labels, const VContainer *data)
   : m_values(std::move(values)),
     m_labels(std::move(labels)),
     m_data(data)
@@ -300,8 +299,9 @@ void VFunctionDialog::AddField(QFormLayout *form, const VFunctionField &field)
         case VFieldType::PlainFormula:
         {
             const QString formula = field.value.toString();
-            auto *edit = new QLineEdit(
-                formula.isEmpty() ? formula : VTranslateVars::TryFormulaToUser(formula, OsSeparator()), this);
+            auto *edit = new QLineEdit(formula.isEmpty() ? formula
+                                                         : VTranslateVars::TryFormulaToUser(formula, OsSeparator()),
+                                       this);
             edit->setToolTip(tr("Getal of formule, in de eenheid van het patroon. Hoeken in graden."));
             widget = edit;
             break;
@@ -381,7 +381,9 @@ auto VFunctionDialog::CreateObjects(const VFunctionField &field) -> QWidget *
     buttons->addStretch();
     layout->addLayout(buttons);
 
-    connect(add, QOverload<int>::of(&QComboBox::activated), this,
+    connect(add,
+            QOverload<int>::of(&QComboBox::activated),
+            this,
             [this, add, list](int index)
             {
                 if (index > 0)
@@ -411,7 +413,9 @@ auto VFunctionDialog::CreateFile(const VFunctionField &field) -> QWidget *
     layout->addWidget(edit);
     layout->addWidget(browse);
     const QString filter = field.options.join(QStringLiteral(";;"));
-    connect(browse, &QPushButton::clicked, this,
+    connect(browse,
+            &QPushButton::clicked,
+            this,
             [this, edit, filter]()
             {
                 const QString file = QFileDialog::getOpenFileName(this, windowTitle(), QString(), filter);
@@ -428,7 +432,8 @@ auto VFunctionDialog::CreateFile(const VFunctionField &field) -> QWidget *
 auto VFunctionDialog::CreateTable() -> QWidget *
 {
     auto *table = new QTableWidget(static_cast<int>(m_spec.tableRows.size()),
-                                   static_cast<int>(m_spec.tableColumns.size()), this);
+                                   static_cast<int>(m_spec.tableColumns.size()),
+                                   this);
     table->setVerticalHeaderLabels(m_spec.tableRows);
     table->setHorizontalHeaderLabels(m_spec.tableColumns);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -471,8 +476,8 @@ void VFunctionDialog::FillCombo(QComboBox *combo, const VFunctionField &field) c
     if (field.type == VFieldType::Piece)
     {
         // The draft shows one pattern block, the details show all of them.
-        const QVector<quint32> pieces =
-            m_spec.details ? m_data->DataPieces()->keys().toVector() : m_doc->GetActivePPPieces();
+        const QVector<quint32> pieces = m_spec.details ? m_data->DataPieces()->keys().toVector()
+                                                       : m_doc->GetActivePPPieces();
         for (const quint32 id : pieces)
         {
             if (m_data->DataPieces()->contains(id))
@@ -524,8 +529,9 @@ void VFunctionDialog::FillCombo(QComboBox *combo, const VFunctionField &field) c
         }
     }
 
-    std::sort(items.begin(), items.end(), [](const auto &a, const auto &b)
-              { return QString::localeAwareCompare(a.first, b.first) < 0; });
+    std::sort(items.begin(),
+              items.end(),
+              [](const auto &a, const auto &b) { return QString::localeAwareCompare(a.first, b.first) < 0; });
     for (const auto &item : std::as_const(items))
     {
         combo->addItem(item.first, item.second);
@@ -623,7 +629,9 @@ void VFunctionDialog::LoadTable()
         for (int column = 0; column < table->columnCount() && column < values.at(row).size(); ++column)
         {
             table->item(row, column)
-                ->setText(QString::number(static_cast<qreal>(qRound64(values.at(row).at(column) * 10000.0)) / 10000.0, 'g', 8));
+                ->setText(QString::number(static_cast<qreal>(qRound64(values.at(row).at(column) * 10000.0)) / 10000.0,
+                                          'g',
+                                          8));
         }
     }
 }

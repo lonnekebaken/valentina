@@ -27,6 +27,8 @@
 #ifndef VPATTERNEDIT_H
 #define VPATTERNEDIT_H
 
+#include <functional>
+#include <optional>
 #include <QDomElement>
 #include <QHash>
 #include <QMap>
@@ -35,8 +37,6 @@
 #include <QSet>
 #include <QStringList>
 #include <QVector>
-#include <functional>
-#include <optional>
 
 #include "../vtools/undocommands/vundocommand.h"
 
@@ -57,8 +57,12 @@ class VPatternEditCommand final : public VUndoCommand
     Q_OBJECT // NOLINT
 
 public:
-    VPatternEditCommand(VPattern *doc, const QString &text, QVector<QDomElement> before, QVector<QDomElement> after,
-                        const VIncrementStates &incrementsBefore, const VIncrementStates &incrementsAfter);
+    VPatternEditCommand(VPattern *doc,
+                        const QString &text,
+                        QVector<QDomElement> before,
+                        QVector<QDomElement> after,
+                        const VIncrementStates &incrementsBefore,
+                        const VIncrementStates &incrementsAfter);
     ~VPatternEditCommand() override = default;
 
     void undo() override;
@@ -108,7 +112,9 @@ public:
 
     // Every function returns the id of the new object.
     auto Offset(quint32 base, const QString &dx, const QString &dy, const QString &name = QString()) -> quint32;
-    auto EndLine(quint32 base, const QString &length, const QString &angle,
+    auto EndLine(quint32 base,
+                 const QString &length,
+                 const QString &angle,
                  const QString &typeLine = QStringLiteral("none")) -> quint32;
     auto AlongLine(quint32 p1, quint32 p2, const QString &length) -> quint32;
     auto Normal(quint32 p1, quint32 p2, const QString &length, int angle) -> quint32;
@@ -123,7 +129,9 @@ public:
     auto CutCurve(quint32 curve, const QString &length) -> quint32;
 
     /** @brief Writes an operation (rotation, moving, flipping). Returns source id -> new id. */
-    auto Operation(const QString &type, const QVector<quint32> &objects, const QMap<QString, QString> &attributes,
+    auto Operation(const QString &type,
+                   const QVector<quint32> &objects,
+                   const QMap<QString, QString> &attributes,
                    quint32 *operationId = nullptr) -> QHash<quint32, quint32>;
 
     /** @brief Shifts a point and keeps its construction. Objects that use the point follow it. */

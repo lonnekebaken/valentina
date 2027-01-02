@@ -122,15 +122,19 @@ void VFunctionKeys::CreateF4()
     AddForm(QStringLiteral("Corner"),
             tr("Bepaalt de hoekafwerking van de naad: verstek, recht of ingevouwen (zoomhoek)."),
             [this]() { return CornerSpec(); });
-    AddForm(QStringLiteral("Grain Line (DFA)"), tr("Plaatst de draadrichtinglijn in het patroondeel."),
+    AddForm(QStringLiteral("Grain Line (DFA)"),
+            tr("Plaatst de draadrichtinglijn in het patroondeel."),
             [this]() { return GrainLineSpec(); });
-    AddExisting(QStringLiteral("Piece Extraction"),
-                tr("Kiest een vlak uit de basisconstructie en maakt er een los patroondeel van. Klik de punten en curves "
-                   "met de klok mee aan."),
-                QStringLiteral("extraction"));
-    AddForm(QStringLiteral("Cut Piece"), tr("Snijdt een patroondeel langs een interne lijn in twee losse delen."),
+    AddExisting(
+        QStringLiteral("Piece Extraction"),
+        tr("Kiest een vlak uit de basisconstructie en maakt er een los patroondeel van. Klik de punten en curves "
+           "met de klok mee aan."),
+        QStringLiteral("extraction"));
+    AddForm(QStringLiteral("Cut Piece"),
+            tr("Snijdt een patroondeel langs een interne lijn in twee losse delen."),
             [this]() { return CutPieceSpec(); });
-    AddForm(QStringLiteral("Exchange"), tr("Wisselt de snijlijn met de naailijn om, bijvoorbeeld voor DXF-bestanden."),
+    AddForm(QStringLiteral("Exchange"),
+            tr("Wisselt de snijlijn met de naailijn om, bijvoorbeeld voor DXF-bestanden."),
             [this]() { return ExchangeSpec(); });
     AddForm(QStringLiteral("Text / Title Block"),
             tr("Voegt de naam, referenties en benodigde aantallen toe aan het patroondeel."),
@@ -142,14 +146,20 @@ auto VFunctionKeys::SeamSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("Zonder punten geldt de naadwaarde voor het hele deel. Kies twee punten voor één naad, met de klok mee. "
-                   "Met een andere waarde aan het einde loopt de naad gelijkmatig toe.");
-    spec.fields = {PieceField(), NodeField(QStringLiteral("from"), tr("Naad van punt"), true),
+    spec.help = tr(
+        "Zonder punten geldt de naadwaarde voor het hele deel. Kies twee punten voor één naad, met de klok mee. "
+        "Met een andere waarde aan het einde loopt de naad gelijkmatig toe.");
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("from"), tr("Naad van punt"), true),
                    NodeField(QStringLiteral("to"), tr("tot punt"), true),
                    FormulaField(QStringLiteral("width"), tr("Naadwaarde"), QStringLiteral("1")),
                    FormulaField(QStringLiteral("width2"), tr("Naadwaarde aan het einde"), QString(), true),
-                   {QStringLiteral("clear"), tr("Bij een heel deel: aparte naadwaarden wissen"), VFieldType::Check, false,
-                    {}, false}};
+                   {QStringLiteral("clear"),
+                    tr("Bij een heel deel: aparte naadwaarden wissen"),
+                    VFieldType::Check,
+                    false,
+                    {},
+                    false}};
     spec.apply = [this](const Values &values) -> QString
     {
         const quint32 id = values.Id(QStringLiteral("piece"));
@@ -167,7 +177,8 @@ auto VFunctionKeys::SeamSpec() -> VFunctionSpec
             throw VException(tr("Kies twee verschillende punten voor één naad, of geen punten voor het hele deel."));
         }
 
-        EditPiece(id, tr("naadwaarde"),
+        EditPiece(id,
+                  tr("naadwaarde"),
                   [this, &values, id, from, to, &width, &width2](VPiece &piece)
                   {
                       piece.SetSeamAllowance(true);
@@ -193,9 +204,10 @@ auto VFunctionKeys::SeamSpec() -> VFunctionSpec
                           {
                               return width;
                           }
-                          const qreal part =
-                              node == from ? 0
-                                           : VSeam::Length(VSeam::Points(m_host.data, id, from, node, false)) / total;
+                          const qreal part = node == from
+                                                 ? 0
+                                                 : VSeam::Length(VSeam::Points(m_host.data, id, from, node, false))
+                                                       / total;
                           return QStringLiteral("(%1) + ((%2) - (%1))*%3").arg(width, width2).arg(part, 0, 'f', 5);
                       };
                       const int count = static_cast<int>(path.CountNodes());
@@ -231,15 +243,21 @@ auto VFunctionKeys::CornerSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.fields = {PieceField(), NodeField(QStringLiteral("node"), tr("Hoekpunt")),
-                   Choice(QStringLiteral("type"), tr("Hoekafwerking"),
-                          {tr("Verstek (standaard)"), tr("Doorlopend tot het snijpunt met de naad"),
-                           tr("Ingevouwen zoomhoek, eerste zijde"), tr("Ingevouwen zoomhoek, tweede zijde"),
-                           tr("Recht op de eerste zijde"), tr("Recht op de tweede zijde")})};
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("node"), tr("Hoekpunt")),
+                   Choice(QStringLiteral("type"),
+                          tr("Hoekafwerking"),
+                          {tr("Verstek (standaard)"),
+                           tr("Doorlopend tot het snijpunt met de naad"),
+                           tr("Ingevouwen zoomhoek, eerste zijde"),
+                           tr("Ingevouwen zoomhoek, tweede zijde"),
+                           tr("Recht op de eerste zijde"),
+                           tr("Recht op de tweede zijde")})};
     spec.apply = [this](const Values &values) -> QString
     {
         const quint32 node = values.Id(QStringLiteral("node"));
-        EditPiece(values.Id(QStringLiteral("piece")), tr("hoekafwerking"),
+        EditPiece(values.Id(QStringLiteral("piece")),
+                  tr("hoekafwerking"),
                   [&values, node](VPiece &piece)
                   {
                       piece.GetPath()[piece.GetPath().indexOfNode(node)].SetAngleType(
@@ -255,15 +273,18 @@ auto VFunctionKeys::GrainLineSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.fields = {PieceField(), FormulaField(QStringLiteral("angle"), tr("Hoek (90 = recht omhoog)"), QStringLiteral("90")),
+    spec.fields = {PieceField(),
+                   FormulaField(QStringLiteral("angle"), tr("Hoek (90 = recht omhoog)"), QStringLiteral("90")),
                    FormulaField(QStringLiteral("length"), tr("Lengte"), QStringLiteral("15")),
-                   Choice(QStringLiteral("arrow"), tr("Pijlen"),
+                   Choice(QStringLiteral("arrow"),
+                          tr("Pijlen"),
                           {tr("Twee kanten"), tr("Alleen boven"), tr("Alleen onder"), tr("Vier kanten (kruis)")}),
                    {QStringLiteral("visible"), tr("Draadrichting tonen"), VFieldType::Check, true, {}, false}};
     spec.apply = [this](const Values &values) -> QString
     {
         RequirePositive(values, QStringLiteral("length"), tr("De lengte"));
-        EditPiece(values.Id(QStringLiteral("piece")), tr("draadrichting"),
+        EditPiece(values.Id(QStringLiteral("piece")),
+                  tr("draadrichting"),
                   [this, &values](VPiece &piece)
                   {
                       VGrainlineData &grainline = piece.GetGrainlineGeometry();
@@ -277,8 +298,8 @@ auto VFunctionKeys::GrainLineSpec() -> VFunctionSpec
                       grainline.SetCenterPin(NULL_ID);
                       grainline.SetTopPin(NULL_ID);
                       grainline.SetBottomPin(NULL_ID);
-                      const qreal length =
-                          VAbstractValApplication::VApp()->toPixel(values.Number(QStringLiteral("length")));
+                      const qreal length = VAbstractValApplication::VApp()->toPixel(
+                          values.Number(QStringLiteral("length")));
                       const QPointF center = piece.MainPathPath(m_host.data).boundingRect().center();
                       const QLineF half = QLineF::fromPolar(length / 2, values.Number(QStringLiteral("angle")));
                       grainline.SetPos(center - half.p2());
@@ -293,8 +314,9 @@ auto VFunctionKeys::ExchangeSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("Wisselt de snijlijn en de naailijn om. De getekende lijn is daarna de snijlijn (naad zit erin), of weer "
-                   "de naailijn (naad komt erbij).");
+    spec.help = tr(
+        "Wisselt de snijlijn en de naailijn om. De getekende lijn is daarna de snijlijn (naad zit erin), of weer "
+        "de naailijn (naad komt erbij).");
     spec.fields = {PieceField()};
     spec.apply = [this](const Values &values) -> QString
     {
@@ -305,7 +327,8 @@ auto VFunctionKeys::ExchangeSpec() -> VFunctionSpec
             throw VException(tr("Dit deel heeft geen naad. Voeg die eerst toe met Seam."));
         }
         const bool builtIn = !piece.IsSeamAllowanceBuiltIn();
-        EditPiece(id, tr("snijlijn en naailijn wisselen"),
+        EditPiece(id,
+                  tr("snijlijn en naailijn wisselen"),
                   [builtIn](VPiece &newPiece) { newPiece.SetSeamAllowanceBuiltIn(builtIn); });
         return builtIn ? tr("De getekende lijn is nu de snijlijn.") : tr("De getekende lijn is nu de naailijn.");
     };
@@ -318,14 +341,19 @@ auto VFunctionKeys::TextSpec() -> VFunctionSpec
     VFunctionSpec spec;
     spec.details = true;
     spec.help = tr("Lege velden blijven ongewijzigd. Zet in de extra regels een | tussen twee regels.");
-    spec.fields = {PieceField(), TextField(QStringLiteral("name"), tr("Naam")),
+    spec.fields = {PieceField(),
+                   TextField(QStringLiteral("name"), tr("Naam")),
                    TextField(QStringLiteral("letter"), tr("Letter of nummer")),
                    TextField(QStringLiteral("reference"), tr("Referentie")),
                    FormulaField(QStringLiteral("quantity"), tr("Aantal"), QString(), true),
                    TextField(QStringLiteral("lines"), tr("Extra regels")),
                    Choice(QStringLiteral("fold"), tr("Aan de stofvouw"), {tr("ongewijzigd"), tr("nee"), tr("ja")}),
-                   {QStringLiteral("standard"), tr("Standaardblok: naam, letter, referentie, aantal"), VFieldType::Check,
-                    true, {}, false}};
+                   {QStringLiteral("standard"),
+                    tr("Standaardblok: naam, letter, referentie, aantal"),
+                    VFieldType::Check,
+                    true,
+                    {},
+                    false}};
     spec.apply = [this](const Values &values) -> QString
     {
         const QString quantityText = values.Formula(QStringLiteral("quantity"));
@@ -334,7 +362,8 @@ auto VFunctionKeys::TextSpec() -> VFunctionSpec
         {
             throw VException(tr("Het aantal moet tussen 1 en 999 liggen."));
         }
-        EditPiece(values.Id(QStringLiteral("piece")), tr("tekstblok"),
+        EditPiece(values.Id(QStringLiteral("piece")),
+                  tr("tekstblok"),
                   [&values, &quantityText, quantity](VPiece &piece)
                   {
                       const auto Value = [&values](const QString &key) { return values.Text(key).trimmed(); };
@@ -452,9 +481,11 @@ auto VFunctionKeys::CutPieceSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("Snijdt het deel door van punt naar punt op de contour. Kies een interne lijn om die vorm te volgen. De "
-                   "twee nieuwe delen blijven aan de tekening gekoppeld.");
-    spec.fields = {PieceField(), NodeField(QStringLiteral("a"), tr("Snijlijn van punt")),
+    spec.help = tr(
+        "Snijdt het deel door van punt naar punt op de contour. Kies een interne lijn om die vorm te volgen. De "
+        "twee nieuwe delen blijven aan de tekening gekoppeld.");
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("a"), tr("Snijlijn van punt")),
                    NodeField(QStringLiteral("b"), tr("naar punt")),
                    {QStringLiteral("path"), tr("Langs interne lijn"), VFieldType::InternalPath, {}, {}, true},
                    OriginalField()};
@@ -515,8 +546,7 @@ auto VFunctionKeys::CutPieceSpec() -> VFunctionSpec
 
                  const QVector<QPointF> polygon = contour.Polygon(first + VContourEdit::Reversed(via));
                  QVector<VContourPath> firstPaths = contour.PathsInside(polygon);
-                 QVector<VContourPath> secondPaths =
-                     contour.PathsInside(contour.Polygon(second + via));
+                 QVector<VContourPath> secondPaths = contour.PathsInside(contour.Polygon(second + via));
                  const auto RemoveVia = [&viaName](QVector<VContourPath> &paths)
                  {
                      for (int i = static_cast<int>(paths.size()) - 1; i >= 0; --i)
@@ -551,14 +581,17 @@ void VFunctionKeys::CreateF5()
             tr("Klapt een half patroondeel open over de vouwlijn tot een compleet deel. Wijzigingen werken automatisch "
                "door."),
             [this]() { return SymmetrizedSpec(); });
-    AddForm(QStringLiteral("Dart"), tr("Maakt een figuurnaad, tekent het dakje, of vouwt hem dicht of verplaatst hem."),
+    AddForm(QStringLiteral("Dart"),
+            tr("Maakt een figuurnaad, tekent het dakje, of vouwt hem dicht of verplaatst hem."),
             [this]() { return DartSpec(); });
-    AddForm(QStringLiteral("Pleat"), tr("Maakt een enkele plooi, stolpplooi of platte plooi, met vouwlijnen en naaduitloop."),
+    AddForm(QStringLiteral("Pleat"),
+            tr("Maakt een enkele plooi, stolpplooi of platte plooi, met vouwlijnen en naaduitloop."),
             [this]() { return PleatSpec(); });
     AddForm(QStringLiteral("Slash && Spread"),
             tr("Knipt het patroondeel in en opent het: scharnierend (Pivot) of evenwijdig (Parallel)."),
             [this]() { return SlashSpec(); });
-    AddForm(QStringLiteral("Folds"), tr("Maakt een vouw (zoom of beleg) of vouwt een deel open."),
+    AddForm(QStringLiteral("Folds"),
+            tr("Maakt een vouw (zoom of beleg) of vouwt een deel open."),
             [this]() { return FoldSpec(); });
 }
 
@@ -568,7 +601,8 @@ auto VFunctionKeys::SymmetrizedSpec() -> VFunctionSpec
     VFunctionSpec spec;
     spec.details = true;
     spec.help = tr("Kies de twee eindpunten van de vouwlijn. Die moeten op de contour naast elkaar liggen.");
-    spec.fields = {PieceField(), NodeField(QStringLiteral("a"), tr("Vouwlijn: eerste punt"), true),
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("a"), tr("Vouwlijn: eerste punt"), true),
                    NodeField(QStringLiteral("b"), tr("Vouwlijn: tweede punt"), true),
                    Choice(QStringLiteral("way"), tr("Actie"), {tr("Openklappen"), tr("Weer een half deel maken")})};
     spec.apply = [this](const Values &values) -> QString
@@ -576,7 +610,8 @@ auto VFunctionKeys::SymmetrizedSpec() -> VFunctionSpec
         const quint32 id = values.Id(QStringLiteral("piece"));
         if (values.Choice(QStringLiteral("way")) == 1)
         {
-            EditPiece(id, tr("half deel"),
+            EditPiece(id,
+                      tr("half deel"),
                       [](VPiece &piece)
                       {
                           piece.SetMirrorLineStartPoint(NULL_ID);
@@ -592,7 +627,8 @@ auto VFunctionKeys::SymmetrizedSpec() -> VFunctionSpec
         {
             throw VException(tr("De twee punten moeten op de contour direct naast elkaar liggen."));
         }
-        EditPiece(id, tr("symmetrisch deel"),
+        EditPiece(id,
+                  tr("symmetrisch deel"),
                   [a, b](VPiece &piece)
                   {
                       piece.SetMirrorLineStartPoint(a);
@@ -609,25 +645,33 @@ auto VFunctionKeys::DartSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("<b>Create</b>: een figuurnaad op punt A, of op een afstand ervan, of tussen punt A en punt B. "
-                   "<b>Cap</b>: het dakje voor de punt A (de punt van de figuurnaad). <b>Close</b> en <b>Pivot</b>: kies als "
-                   "punt A de punt van de figuurnaad en als punt B de plek op de contour waar hij opengaat.");
-    spec.fields = {PieceField(),
-                   Choice(QStringLiteral("way"), tr("Actie"),
-                          {QStringLiteral("Create"), QStringLiteral("Cap"), QStringLiteral("Close"),
-                           QStringLiteral("Pivot")}),
-                   NodeField(QStringLiteral("a"), tr("Punt A")), NodeField(QStringLiteral("b"), tr("Punt B"), true),
-                   FormulaField(QStringLiteral("distance"), tr("Create: afstand vanaf A, met de klok mee"),
-                                QStringLiteral("0")),
-                   FormulaField(QStringLiteral("width"), tr("Create: wijdte"), QStringLiteral("2")),
-                   FormulaField(QStringLiteral("depth"), tr("Create: lengte"), QStringLiteral("10")),
-                   PointField(QStringLiteral("apex"), tr("Create: bestaand punt als figuurnaadpunt"), true),
-                   Choice(QStringLiteral("fold"), tr("Cap: vouwen naar"),
-                          {tr("de kant voor de figuurnaad"), tr("de kant na de figuurnaad")}),
-                   FormulaField(QStringLiteral("percent"), tr("Pivot: verplaatsen (%)"), QStringLiteral("50")),
-                   {QStringLiteral("flare"), tr("Close: nieuwe opening laten uitlopen, zonder figuurnaad"),
-                    VFieldType::Check, false, {}, false},
-                   NameField(tr("Afgeleid deel")), OriginalField()};
+    spec.help = tr(
+        "<b>Create</b>: een figuurnaad op punt A, of op een afstand ervan, of tussen punt A en punt B. "
+        "<b>Cap</b>: het dakje voor de punt A (de punt van de figuurnaad). <b>Close</b> en <b>Pivot</b>: kies als "
+        "punt A de punt van de figuurnaad en als punt B de plek op de contour waar hij opengaat.");
+    spec.fields
+        = {PieceField(),
+           Choice(QStringLiteral("way"),
+                  tr("Actie"),
+                  {QStringLiteral("Create"), QStringLiteral("Cap"), QStringLiteral("Close"), QStringLiteral("Pivot")}),
+           NodeField(QStringLiteral("a"), tr("Punt A")),
+           NodeField(QStringLiteral("b"), tr("Punt B"), true),
+           FormulaField(QStringLiteral("distance"), tr("Create: afstand vanaf A, met de klok mee"), QStringLiteral("0")),
+           FormulaField(QStringLiteral("width"), tr("Create: wijdte"), QStringLiteral("2")),
+           FormulaField(QStringLiteral("depth"), tr("Create: lengte"), QStringLiteral("10")),
+           PointField(QStringLiteral("apex"), tr("Create: bestaand punt als figuurnaadpunt"), true),
+           Choice(QStringLiteral("fold"),
+                  tr("Cap: vouwen naar"),
+                  {tr("de kant voor de figuurnaad"), tr("de kant na de figuurnaad")}),
+           FormulaField(QStringLiteral("percent"), tr("Pivot: verplaatsen (%)"), QStringLiteral("50")),
+           {QStringLiteral("flare"),
+            tr("Close: nieuwe opening laten uitlopen, zonder figuurnaad"),
+            VFieldType::Check,
+            false,
+            {},
+            false},
+           NameField(tr("Afgeleid deel")),
+           OriginalField()};
     spec.apply = [this](const Values &values) -> QString
     {
         switch (values.Choice(QStringLiteral("way")))
@@ -689,9 +733,13 @@ void VFunctionKeys::CreateDart(const Values &values)
                          throw VException(tr("De figuurnaad steekt over punt A heen. Maak de afstand groter."));
                      }
                      const QString from = values.Formula(QStringLiteral("distance"));
-                     leg1 = contour.EdgePoint(a, true, QStringLiteral("(%1) - %2").arg(from, half),
+                     leg1 = contour.EdgePoint(a,
+                                              true,
+                                              QStringLiteral("(%1) - %2").arg(from, half),
                                               distance - widthValue / 2);
-                     leg2 = contour.EdgePoint(a, true, QStringLiteral("(%1) + %2").arg(from, half),
+                     leg2 = contour.EdgePoint(a,
+                                              true,
+                                              QStringLiteral("(%1) + %2").arg(from, half),
                                               distance + widthValue / 2);
                  }
              }
@@ -786,20 +834,24 @@ void VFunctionKeys::CapDart(const Values &values)
              const bool before = values.Choice(QStringLiteral("fold")) == 0;
              const quint32 leg = before ? leg1 : leg2;
              const qreal width = ToUnit(QLineF(Position(leg1), Position(leg2)).length());
-             const quint32 edge = contour.EdgePoint(before ? first : last, !before,
-                                                    LineVariable(edit, leg1, leg2) + QStringLiteral("/4"), width / 4);
-             const quint32 mirrored =
-                 edit.Operation(QStringLiteral("flippingByLine"), {edge},
-                                {{AttrP1Line, QString::number(apex)}, {AttrP2Line, QString::number(leg)}})
-                     .value(edge);
+             const quint32 edge = contour.EdgePoint(before ? first : last,
+                                                    !before,
+                                                    LineVariable(edit, leg1, leg2) + QStringLiteral("/4"),
+                                                    width / 4);
+             const quint32 mirrored = edit.Operation(QStringLiteral("flippingByLine"),
+                                                     {edge},
+                                                     {{AttrP1Line, QString::number(apex)},
+                                                      {AttrP2Line, QString::number(leg)}})
+                                          .value(edge);
              const quint32 middle = edit.AlongLine(leg1, leg2, QStringLiteral("CurrentLength/2"));
              const quint32 cap = edit.LineIntersect(leg, mirrored, apex, middle);
 
              VContourItems items = contour.Range(last, first);
              Notched(items);
              items.append(VContourEdit::NewPoint(cap));
-             contour.ReplaceContour(items, {Line(tr("Figuurnaad"), {leg1, apex, leg2}),
-                                            Line(tr("Vouwlijn figuurnaad"), {cap, apex})});
+             contour.ReplaceContour(items,
+                                    {Line(tr("Figuurnaad"), {leg1, apex, leg2}),
+                                     Line(tr("Vouwlijn figuurnaad"), {cap, apex})});
          });
 }
 
@@ -854,9 +906,10 @@ void VFunctionKeys::PivotDart(const Values &values, bool close)
 
              QVector<quint32> objects = VContourEdit::Objects(turning, turningPaths);
              objects.removeAll(apex);
-             const QHash<quint32, quint32> ids =
-                 edit.Operation(QStringLiteral("rotation"), objects,
-                                {{AttrCenter, QString::number(apex)}, {AttrAngle, angle}});
+             const QHash<quint32, quint32> ids = edit.Operation(QStringLiteral("rotation"),
+                                                                objects,
+                                                                {{AttrCenter, QString::number(apex)},
+                                                                 {AttrAngle, angle}});
              paths += VContourEdit::Mapped(turningPaths, ids);
 
              VContourItems moved = VContourEdit::Mapped(turning, ids);
@@ -879,7 +932,8 @@ void VFunctionKeys::PivotDart(const Values &values, bool close)
              if (!close)
              {
                  // Two openings may not share their point: the seam allowance needs a piece that holds together there.
-                 const quint32 middle = edit.AlongLine(standing.constFirst().object, moved.constLast().object,
+                 const quint32 middle = edit.AlongLine(standing.constFirst().object,
+                                                       moved.constLast().object,
                                                        QStringLiteral("CurrentLength/2"));
                  const qreal gap = ToUnit(ToPixel(0.2, Unit::Cm));
                  items.append(VContourEdit::NewPoint(edit.AlongLine(apex, middle, QString::number(gap, 'f', 3))));
@@ -901,16 +955,21 @@ auto VFunctionKeys::PleatSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("De plooi loopt van punt A naar punt B op de contour. Het nieuwe deel krijgt de vouwlijnen, knipjes en "
-                   "een naadvorm die klopt als de plooi gevouwen is.");
-    spec.fields = {PieceField(), NodeField(QStringLiteral("a"), tr("Plooilijn van punt A")),
+    spec.help = tr(
+        "De plooi loopt van punt A naar punt B op de contour. Het nieuwe deel krijgt de vouwlijnen, knipjes en "
+        "een naadvorm die klopt als de plooi gevouwen is.");
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("a"), tr("Plooilijn van punt A")),
                    NodeField(QStringLiteral("b"), tr("naar punt B")),
-                   Choice(QStringLiteral("type"), tr("Soort"),
+                   Choice(QStringLiteral("type"),
+                          tr("Soort"),
                           {tr("Single - enkele plooi, rechte naad"), tr("Box - stolpplooi"), tr("Knife - platte plooi")}),
                    FormulaField(QStringLiteral("depth"), tr("Diepte van de plooi"), QStringLiteral("3")),
-                   Choice(QStringLiteral("fold"), tr("Knife: vouwen naar"),
+                   Choice(QStringLiteral("fold"),
+                          tr("Knife: vouwen naar"),
                           {tr("het deel van A naar B (met de klok mee)"), tr("het deel van B naar A")}),
-                   NameField(tr("Deel met plooi")), OriginalField()};
+                   NameField(tr("Deel met plooi")),
+                   OriginalField()};
     spec.apply = [this](const Values &values) -> QString
     {
         RequirePositive(values, QStringLiteral("depth"), tr("De diepte"));
@@ -939,8 +998,8 @@ void VFunctionKeys::CreatePleat(VPatternEdit &edit, const Values &values)
     const qreal depthValue = values.Number(QStringLiteral("depth"));
     const QString twice = QStringLiteral("2*") + depth;
     const QString total = box ? QStringLiteral("4*") + depth : twice;
-    const QString away =
-        QStringLiteral("%1 %2 90").arg(parts.axis, parts.side > 0 ? QStringLiteral("+") : QStringLiteral("-"));
+    const QString away = QStringLiteral("%1 %2 90")
+                             .arg(parts.axis, parts.side > 0 ? QStringLiteral("+") : QStringLiteral("-"));
 
     // Shape of the seam on the fold lines inside the pleat, seen from one end of the pleat.
     const auto Inside = [&](int index, bool start) -> QVector<quint32>
@@ -948,33 +1007,36 @@ void VFunctionKeys::CreatePleat(VPatternEdit &edit, const Values &values)
         const quint32 end = contour.Items().at(index).object;
         // The first part lies after A and before B. The second part lies before A and after B.
         const auto First = [&]()
-        { return contour.FoldedPoint(index, start, parts.axis, parts.axisAngle, depth, depthValue, -parts.side, twice); };
+        {
+            return contour.FoldedPoint(index, start, parts.axis, parts.axisAngle, depth, depthValue, -parts.side, twice);
+        };
         if (type == 0)
         {
             return {edit.EndLine(end, depth, away)};
         }
         if (box)
         {
-            return {First(), edit.EndLine(end, twice, away),
-                    contour.FoldedPoint(index, !start, parts.axis, parts.axisAngle, depth, depthValue, parts.side, twice,
-                                        false)};
+            return {First(),
+                    edit.EndLine(end, twice, away),
+                    contour.FoldedPoint(
+                        index, !start, parts.axis, parts.axisAngle, depth, depthValue, parts.side, twice, false)};
         }
         return {values.Choice(QStringLiteral("fold")) == 0
                     ? First()
-                    : contour.FoldedPoint(index, !start, parts.axis, parts.axisAngle, depth, depthValue, parts.side,
-                                          QString())};
+                    : contour.FoldedPoint(
+                          index, !start, parts.axis, parts.axisAngle, depth, depthValue, parts.side, QString())};
     };
     const QVector<quint32> insideA = Inside(a, true);
     const QVector<quint32> insideB = Inside(b, false);
 
     const QVector<VContourPath> secondPaths = contour.PathsInside(contour.Polygon(parts.second));
     QVector<VContourPath> paths = contour.PathsInside(contour.Polygon(parts.first));
-    const QHash<quint32, quint32> ids =
-        edit.Operation(QStringLiteral("moving"), VContourEdit::Objects(parts.second, secondPaths),
-                       {{AttrLength, total},
-                        {AttrAngle, away},
-                        {AttrRotationAngle, QStringLiteral("0")},
-                        {AttrCenter, QStringLiteral("0")}});
+    const QHash<quint32, quint32> ids = edit.Operation(QStringLiteral("moving"),
+                                                       VContourEdit::Objects(parts.second, secondPaths),
+                                                       {{AttrLength, total},
+                                                        {AttrAngle, away},
+                                                        {AttrRotationAngle, QStringLiteral("0")},
+                                                        {AttrCenter, QStringLiteral("0")}});
     paths += VContourEdit::Mapped(secondPaths, ids);
 
     paths.append(Line(tr("Plooi 1"), {pointA, pointB}));
@@ -1010,14 +1072,18 @@ auto VFunctionKeys::SlashSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("Knipt het deel in van punt A naar punt B op de contour. Pivot opent bij A en scharniert op B. Parallel "
-                   "opent overal even wijd.");
-    spec.fields = {PieceField(), NodeField(QStringLiteral("a"), tr("Inknippen van punt A (opent)")),
+    spec.help = tr(
+        "Knipt het deel in van punt A naar punt B op de contour. Pivot opent bij A en scharniert op B. Parallel "
+        "opent overal even wijd.");
+    spec.fields = {PieceField(),
+                   NodeField(QStringLiteral("a"), tr("Inknippen van punt A (opent)")),
                    NodeField(QStringLiteral("b"), tr("naar punt B")),
-                   Choice(QStringLiteral("type"), tr("Openen"),
+                   Choice(QStringLiteral("type"),
+                          tr("Openen"),
                           {tr("Pivot - scharnierend op B"), tr("Parallel - evenwijdig")}),
                    FormulaField(QStringLiteral("opening"), tr("Opening"), QStringLiteral("3")),
-                   NameField(tr("Ingeknipt deel")), OriginalField()};
+                   NameField(tr("Ingeknipt deel")),
+                   OriginalField()};
     spec.apply = [this](const Values &values) -> QString
     {
         RequirePositive(values, QStringLiteral("opening"), tr("De opening"));
@@ -1049,16 +1115,20 @@ auto VFunctionKeys::SlashSpec() -> VFunctionSpec
                      }
                      objects.removeAll(pointB);
                      const QString angle = QStringLiteral("%1radTodeg(2*asin((%2)/(2*%3)))")
-                                               .arg(parts.side > 0 ? QStringLiteral("-") : QString(), opening,
+                                               .arg(parts.side > 0 ? QStringLiteral("-") : QString(),
+                                                    opening,
                                                     LineVariable(edit, pointA, pointB));
-                     ids = edit.Operation(QStringLiteral("rotation"), objects,
+                     ids = edit.Operation(QStringLiteral("rotation"),
+                                          objects,
                                           {{AttrCenter, QString::number(pointB)}, {AttrAngle, angle}});
                  }
                  else
                  {
-                     const QString away = QStringLiteral("%1 %2 90").arg(
-                         parts.axis, parts.side > 0 ? QStringLiteral("+") : QStringLiteral("-"));
-                     ids = edit.Operation(QStringLiteral("moving"), objects,
+                     const QString away = QStringLiteral("%1 %2 90")
+                                              .arg(parts.axis,
+                                                   parts.side > 0 ? QStringLiteral("+") : QStringLiteral("-"));
+                     ids = edit.Operation(QStringLiteral("moving"),
+                                          objects,
                                           {{AttrLength, opening},
                                            {AttrAngle, away},
                                            {AttrRotationAngle, QStringLiteral("0")},
@@ -1088,15 +1158,17 @@ auto VFunctionKeys::FoldSpec() -> VFunctionSpec
 {
     VFunctionSpec spec;
     spec.details = true;
-    spec.help = tr("<b>Create</b>: zet aan de rand van A naar B een omslag (zoom of beleg). De zijkanten worden gespiegeld, "
-                   "zodat ze na het omvouwen passen. <b>Unfold</b>: vouwt het hele deel open over de rand van A naar B en "
-                   "maakt er een nieuw deel van.");
-    spec.fields = {PieceField(), Choice(QStringLiteral("way"), tr("Actie"),
-                                        {QStringLiteral("Create"), QStringLiteral("Unfold")}),
+    spec.help = tr(
+        "<b>Create</b>: zet aan de rand van A naar B een omslag (zoom of beleg). De zijkanten worden gespiegeld, "
+        "zodat ze na het omvouwen passen. <b>Unfold</b>: vouwt het hele deel open over de rand van A naar B en "
+        "maakt er een nieuw deel van.");
+    spec.fields = {PieceField(),
+                   Choice(QStringLiteral("way"), tr("Actie"), {QStringLiteral("Create"), QStringLiteral("Unfold")}),
                    NodeField(QStringLiteral("a"), tr("Vouwlijn: punt A")),
                    NodeField(QStringLiteral("b"), tr("Vouwlijn: punt B")),
                    FormulaField(QStringLiteral("depth"), tr("Create: diepte van de omslag"), QStringLiteral("4")),
-                   NameField(tr("Opengevouwen deel")), OriginalField()};
+                   NameField(tr("Opengevouwen deel")),
+                   OriginalField()};
     spec.apply = [this](const Values &values) -> QString
     {
         const bool create = values.Choice(QStringLiteral("way")) == 0;
@@ -1137,13 +1209,15 @@ auto VFunctionKeys::FoldSpec() -> VFunctionSpec
                      QVector<quint32> objects = VContourEdit::Objects(rest, contour.Paths());
                      objects.removeAll(pointA);
                      objects.removeAll(pointB);
-                     const QHash<quint32, quint32> ids =
-                         edit.Operation(QStringLiteral("flippingByLine"), objects,
-                                        {{AttrP1Line, QString::number(pointA)}, {AttrP2Line, QString::number(pointB)}});
+                     const QHash<quint32, quint32> ids = edit.Operation(QStringLiteral("flippingByLine"),
+                                                                        objects,
+                                                                        {{AttrP1Line, QString::number(pointA)},
+                                                                         {AttrP2Line, QString::number(pointB)}});
                      VContourItems mirrored = VContourEdit::Mapped(VContourEdit::Reversed(rest), ids);
                      mirrored.removeFirst();
                      mirrored.removeLast();
-                     contour.CreatePiece(PieceName(values), rest + mirrored,
+                     contour.CreatePiece(PieceName(values),
+                                         rest + mirrored,
                                          contour.Paths() + VContourEdit::Mapped(contour.Paths(), ids)
                                              + QVector<VContourPath>{Line(tr("Vouwlijn"), {pointA, pointB})});
                      if (values.Check(QStringLiteral("hide")))

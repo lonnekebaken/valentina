@@ -115,3 +115,11 @@ On Linux, `VTheme::IsInDarkTheme()` compares WindowText and Window lightness. Wh
 ## Clicking from a screenshot
 
 A window capture is in device pixels. A viewer often displays that image scaled down. Multiply click coordinates by capture width divided by displayed width before sending them to the window. Check the capture size against the real window geometry when the two might already match.
+
+## Function key bar
+
+`src/app/valentina/functionkeys` holds the F1 - F8 buttons. They write existing tools into the pattern XML through `VPatternEdit` and parse once, so a button is one undo step and adds nothing to the file format. A new button must do the same. Sizes live in the increment `#maat` and grade rules in `#gx_<id>` and `#gy_<id>`. A point that was added in the same edit is not in `VContainer` yet: check `m_newPoints` or `IsParsed()` before asking for its geometry.
+
+A contour may not touch itself in one point, and it should not start inside an opening such as a dart. The seam allowance then fills the whole piece. `VContourEdit::Started()` picks an outer corner for new pieces.
+
+The Details list refreshes 800 ms after the last change. A screenshot or test that looks sooner sees the old layout marks.

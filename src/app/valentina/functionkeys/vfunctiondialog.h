@@ -27,13 +27,13 @@
 #ifndef VFUNCTIONDIALOG_H
 #define VFUNCTIONDIALOG_H
 
+#include <functional>
 #include <QDialog>
 #include <QHash>
 #include <QPointF>
 #include <QStringList>
 #include <QVariant>
 #include <QVector>
-#include <functional>
 
 #include "../vmisc/def.h"
 

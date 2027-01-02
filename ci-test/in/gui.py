@@ -9,7 +9,7 @@ p=subprocess.Popen([exe,val]); time.sleep(20)
 keyboard.send_keys('{ENTER}'); time.sleep(3); keyboard.send_keys('{ESC}'); time.sleep(2)
 shot('start')
 def pink(kleur='pink'):
-    return zoek(kleur,(300,430),(190,310))
+    return zoek(kleur,(340,375),(195,270))
 def zoek(kleur,xs,ys):
     im=ImageGrab.grab().convert('RGB'); best=(0,0,0)
     for y in range(*ys):
@@ -42,9 +42,9 @@ def rclick():
 def press(c):
     mouse.move(coords=c); time.sleep(.4); mouse.press(coords=c); time.sleep(.2); mouse.release(coords=c); time.sleep(1)
 mouse.click(coords=(46,468)); time.sleep(1); mouse.click(coords=(134,663)); time.sleep(1)
-c=pink('blue'); mouse.move(coords=(c[0]-30,c[1])); time.sleep(.5)
+c=pink(); mouse.move(coords=(c[0]-30,c[1])); time.sleep(.5)
 press(c); shot('a')
-c2=(c[0]+60,c[1]+5)
+c2=(c[0]-50,c[1]+5)
 for k in range(3):
     mouse.move(coords=(c2[0]+k*5,c2[1])); time.sleep(.5); shot('m'); press((c2[0]+k*5,c2[1])); shot('k')
 for w in Desktop(backend='uia').windows():

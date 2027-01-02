@@ -1,0 +1,4 @@
+gui exit 0
+guibase exit 0
+gui_open exit 0
+guibase_open exit 0

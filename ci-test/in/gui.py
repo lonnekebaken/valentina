@@ -90,17 +90,24 @@ if d:
     keyboard.send_keys('{ENTER}'); time.sleep(3); shot('kruispunt_curve')
     press((250,350)); time.sleep(1); shot('leeg')
     ok=False
-    for yy in range(215,285,2):
+    import ctypes
+    def popup():
+        w=win32gui.WindowFromPoint((cx+15,cy+12)); r=win32gui.GetWindowRect(win32gui.GetAncestor(w,2)); return r[2]-r[0]<500, r
+    import win32gui
+    for yy in range(200,285,2):
         im=ImageGrab.grab().convert('RGB')
-        xs=[x for x in range(285,312) if sum(im.getpixel((x,yy)))<680]
+        xs=[x for x in range(270,325) if sum(im.getpixel((x,yy)))<690]
         if not xs: continue
-        x=min(xs,key=lambda q:sum(im.getpixel((q,yy))))
-        press((x,yy),'right'); time.sleep(.6)
-        namen=[e.window_text() for m in Desktop(backend='uia').windows(process=p.pid) for e in m.descendants(control_type='MenuItem')]
-        if 'Parallelle curve' in namen: ok=True; break
-        keyboard.send_keys('{ESC}'); time.sleep(.2)
+        x0=min(xs,key=lambda q:sum(im.getpixel((q,yy))))
+        for x in (x0,x0+1,x0-1):
+            cx,cy=x,yy
+            press((x,yy),'right'); time.sleep(.5)
+            o,r=popup()
+            if o and r[3]-r[1]>45: ok=True; print('popup',x,yy,r,flush=True); break
+            keyboard.send_keys('{ESC}'); time.sleep(.2)
+        if ok: break
     print('deelcurvemenu',ok,flush=True)
-    keyboard.send_keys('{UP}{RIGHT}'); shot('deelmenu')
+    shot('deelmenu0'); keyboard.send_keys('{UP}{RIGHT}'); shot('deelmenu')
     keyboard.send_keys('{ENTER}'); time.sleep(2); shot('opties_na')
     d=dialoog()
     if d:

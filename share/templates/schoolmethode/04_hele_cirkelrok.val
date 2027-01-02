@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern>
+    <!--Pattern created with Valentina-->
+    <version>0.9.0</version>
+    <unit>cm</unit>
+    <description>Hele Cirkelrok - Schoolmethode (Pagina 98)</description>
+    <notes>Kwartcirkel opstelling: Straal A-B = 1/6 TW - 1 cm.</notes>
+    <measurements>klant_maten_rok.vit</measurements>
+    <increments>
+        <increment name="#StraalTaille" formula="(@TW / 6) - 1" description="Afstand A - B (1/6 TW min 1 cm)"/>
+        <increment name="#StraalZoom" formula="#StraalTaille + @Vl" description="Afstand A - C (Straal + Roklengte)"/>
+        <increment name="#TB_Breedte" formula="3.0" description="Breedte tailleband zichtbaar; totaal 2x"/>
+        <increment name="#TB_Sluiting" formula="3.0" description="Over- of onderslag; 0 bij blinde rits"/>
+    </increments>
+    <previewCalculations/>
+    <draw name="Hele_Cirkelrok">
+        <calculation>
+            <point id="1" mx="0.1" my="0.1" name="A" showLabel="true" type="single" x="2.0" y="2.0"/>
+            <point angle="270" basePoint="1" id="2" length="#StraalTaille" lineColor="black" mx="0.1" my="0.1" name="B_links" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="1" id="3" length="#StraalTaille" lineColor="black" mx="0.1" my="0.1" name="B_rechts" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="270" basePoint="2" id="4" length="@Vl" lineColor="black" mx="0.1" my="0.1" name="C_links" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="3" id="5" length="@Vl" lineColor="black" mx="0.1" my="0.1" name="C_rechts" showLabel="true" type="endLine" typeLine="hair"/>
+
+            <!-- Tailleboog en Zoomboog -->
+            <arc angle1="270" angle2="360" center="1" color="black" id="6" penStyle="hair" radius="#StraalTaille" type="simple"/>
+            <arc angle1="270" angle2="360" center="1" color="black" id="7" penStyle="hair" radius="#StraalZoom" type="simple"/>
+
+            <!-- Tailleband volgens reader 3.5, blz. 29 -->
+            <point angle="0" basePoint="1" id="101" length="#StraalZoom + 10" lineColor="black" mx="0.1" my="0.1" name="TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="102" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="101" id="103" length="@TW + #TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="103" id="104" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB4" showLabel="true" type="endLine" typeLine="hair"/>
+            <line firstPoint="102" id="105" lineColor="black" secondPoint="104" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="106" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="103" id="107" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V2" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="106" id="108" lineColor="black" secondPoint="107" typeLine="dashDotLine"/>
+            <!-- knip MA_TB1 -->
+            <point angle="270" basePoint="101" id="110" length="#TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="110" id="111" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MA_TB1r" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB1 -->
+            <point angle="270" basePoint="101" id="114" length="#TB_Sluiting + @TW / 4" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="114" id="115" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="114" id="116" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="116" id="117" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1b" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip MV_TB -->
+            <point angle="270" basePoint="101" id="118" length="#TB_Sluiting + @TW / 2" lineColor="black" mx="0.1" my="0.1" name="MV_TB" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="118" id="119" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MV_TBr" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB2 -->
+            <point angle="270" basePoint="101" id="122" length="#TB_Sluiting + @TW - (@TW / 4)" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="122" id="123" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="122" id="124" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="124" id="125" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2b" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="130" length="#TB_Breedte * 0.5" lineColor="black" mx="0.1" my="0.1" name="Rvd1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="131" length="#TB_Sluiting + 6" lineColor="black" mx="0.1" my="0.1" name="Rvd2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="132" length="@TW - 4" lineColor="black" mx="0.1" my="0.1" name="Rvd3" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="131" id="133" lineColor="black" secondPoint="132" typeLine="hair"/>
+        </calculation>
+        <modeling/>
+        <details/>
+    </draw>
+</pattern>

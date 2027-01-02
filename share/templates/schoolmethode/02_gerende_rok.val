@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern>
+    <!--Pattern created with Valentina-->
+    <version>0.9.0</version>
+    <unit>cm</unit>
+    <description>Gerende Rok - Schoolmethode (Pagina 124-131)</description>
+    <notes>Exacte opstelling volgens pag. 124-131 met haakse aansluiting op zijnaad, MV en MA.</notes>
+    <measurements>klant_maten_rok.vit</measurements>
+    <increments>
+        <increment name="#HeupBreedte" formula="(@HW / 2) + 1" description="Afstand D - D1"/>
+        <increment name="#ZijnaadPos" formula="#HeupBreedte / 2" description="Afstand D - D2 (exact de helft!)"/>
+        <increment name="#ZoomWijdte" formula="7.0" description="Afstand D1 - D3 (3 tot 9 cm)"/>
+        <increment name="#BenodigdeTaille" formula="(@TW / 2) + 0.5" description="Afstand C - X"/>
+        <increment name="#TB_Breedte" formula="3.0" description="Breedte tailleband zichtbaar; totaal 2x"/>
+        <increment name="#TB_Sluiting" formula="3.0" description="Over- of onderslag; 0 bij blinde rits"/>
+    </increments>
+    <previewCalculations/>
+    <draw name="Gerende_Rok">
+        <calculation>
+            <!-- Stap 1: Basisconstructie & Cirkelslag D1-D3 (pag. 124) -->
+            <point id="1" mx="0.1" my="0.1" name="C" showLabel="true" type="single" x="2.0" y="3.0"/>
+            <point angle="270" basePoint="1" id="2" length="@Hh" lineColor="black" mx="0.1" my="0.1" name="D" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="270" basePoint="2" id="3" length="@Vl - @Hh" lineColor="black" mx="0.1" my="0.1" name="E" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="2" id="4" length="#HeupBreedte" lineColor="black" mx="0.1" my="0.1" name="D1" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="2" id="5" length="#ZijnaadPos" lineColor="black" mx="0.1" my="0.1" name="D2" showLabel="true" type="endLine" typeLine="dashLine"/>
+
+            <!-- Punt D3 -->
+            <point c1Center="5" c1Radius="#ZijnaadPos" c2Center="4" c2Radius="#ZoomWijdte" crossPoint="2" id="6" mx="0.1" my="0.1" name="D3" showLabel="true" type="pointOfIntersectionCircles"/>
+            <line firstPoint="5" id="7" lineColor="black" secondPoint="6" typeLine="dashLine"/>
+            <arc angle1="350" angle2="35" center="5" color="black" id="8" penStyle="dashLine" radius="#ZijnaadPos" type="simple"/>
+
+            <!-- Stap 2: MA-lijn haaks op D2-D3 (pag. 125) -->
+            <point angle="AngleLine_D2_D3 - 90" basePoint="6" id="9" length="@Vl - @Hh" lineColor="black" mx="0.1" my="0.1" name="E1" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="AngleLine_D2_D3 + 90" basePoint="9" id="10" length="@Al" lineColor="black" mx="0.1" my="0.1" name="C1" showLabel="true" type="endLine" typeLine="hair"/>
+
+            <!-- Stap 3: Vloeiende zoomlijn E - E1 en Zijnaad E3 - D2 - C2 (pag. 126) -->
+            <spline aScale="0" angle1="0" angle2="AngleLine_D2_D3 + 180" color="black" id="11" length1="#ZijnaadPos * 0.8" length2="#ZijnaadPos * 0.8" penStyle="hair" point1="3" point4="9" type="simpleInteractive"/>
+            <point id="12" length="Spl_E_E1 / 2" mx="0.1" my="0.1" name="E3" showLabel="true" spline="11" type="cutSpline"/>
+            <line firstPoint="12" id="13" lineColor="black" secondPoint="5" typeLine="hair"/>
+            <point firstPoint="12" id="14" length="@Zl" lineColor="black" mx="0.1" my="0.1" name="C2" secondPoint="5" showLabel="true" type="alongLine" typeLine="dashLine"/>
+            <line firstPoint="1" id="150" lineColor="black" secondPoint="14" typeLine="dashLine"/>
+            <line firstPoint="14" id="151" lineColor="black" secondPoint="10" typeLine="dashLine"/>
+
+            <!-- Stap 4, 5 & 8: Heupuitname op zijnaad + 1 cm ophoging zijnaad (pag. 127-128 & 131) -->
+            <point angle="AngleLine_E3_D2 + 90" basePoint="14" id="15" length="(((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5)) &gt; 1.0 ? ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5)) / 2 + 0.5 : ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5)) * 0.6)" lineColor="black" mx="0.1" my="0.1" name="C2_VR_0" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="AngleLine_E3_D2 - 90" basePoint="14" id="16" length="(((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5)) &gt; 1.0 ? ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5)) / 2 - 0.5 : ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) - ((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5)) * 0.4)" lineColor="black" mx="0.1" my="0.1" name="C2_AR_0" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="AngleLine_E3_D2" basePoint="15" id="17" length="1.0" lineColor="black" mx="0.1" my="0.1" name="C2_VR" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="AngleLine_E3_D2" basePoint="16" id="18" length="1.0" lineColor="black" mx="0.1" my="0.1" name="C2_AR" showLabel="true" type="endLine" typeLine="none"/>
+
+            <!-- Gebogen heuprondingen VR en AR van C2_VR / C2_AR naar D2 -->
+            <spline aScale="0" angle1="AngleLine_E3_D2 + 176" angle2="AngleLine_E3_D2" color="black" id="19" length1="6" length2="6" penStyle="hair" point1="17" point4="5" type="simpleInteractive"/>
+            <spline aScale="0" angle1="AngleLine_E3_D2 + 184" angle2="AngleLine_E3_D2" color="black" id="20" length1="6" length2="6" penStyle="hair" point1="18" point4="5" type="simpleInteractive"/>
+
+            <!-- Middenvoor lijn -->
+            <line firstPoint="1" id="21" lineColor="black" secondPoint="3" typeLine="hair"/>
+
+            <!-- Hulp-taillelijnen -->
+            <line firstPoint="1" id="22" lineColor="black" secondPoint="17" typeLine="dashLine"/>
+            <line firstPoint="18" id="23" lineColor="black" secondPoint="10" typeLine="dashLine"/>
+
+            <!-- Stap 6: Buiksucon VR (1/3 vanaf zijnaad, haaks omlaag op taillelijn, 7 cm lang) -->
+            <point firstPoint="17" id="24" length="Line_C_C2_VR / 3" lineColor="black" mx="0.1" my="0.1" name="S_VR_M" secondPoint="1" showLabel="true" type="alongLine" typeLine="none"/>
+            <point angle="AngleLine_C_C2_VR - 90" basePoint="24" id="25" length="7.0" lineColor="black" mx="0.1" my="0.1" name="S_VR_P" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point firstPoint="24" id="26" length="((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) / 2" lineColor="black" mx="0.1" my="0.1" name="S_VR_1" secondPoint="17" showLabel="true" type="alongLine" typeLine="none"/>
+            <point firstPoint="24" id="27" length="((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.30 : 2.0) / 2" lineColor="black" mx="0.1" my="0.1" name="S_VR_2" secondPoint="1" showLabel="true" type="alongLine" typeLine="none"/>
+            <line firstPoint="26" id="28" lineColor="black" secondPoint="25" typeLine="hair"/>
+            <line firstPoint="27" id="29" lineColor="black" secondPoint="25" typeLine="hair"/>
+
+            <!-- Vloeiende taillelijn VR: haaks op MV (angle1="0") en haaks op zijnaad (angle2="AngleLine_E3_D2 + 90") -->
+            <spline aScale="0" angle1="0" angle2="AngleLine_C_C2_VR + 180" color="black" id="30" length1="5" length2="5" penStyle="hair" point1="1" point4="27" type="simpleInteractive"/>
+            <spline aScale="0" angle1="AngleLine_C_C2_VR" angle2="AngleLine_E3_D2 + 90" color="black" id="31" length1="3" length2="3" penStyle="hair" point1="26" point4="17" type="simpleInteractive"/>
+
+            <!-- Stap 7: Zitvlaksucon AR (midden AR, haaks omlaag op taillelijn, 14 cm lang) -->
+            <point firstPoint="18" id="32" length="Line_C2_AR_C1 / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR_M" secondPoint="10" showLabel="true" type="alongLine" typeLine="none"/>
+            <point angle="AngleLine_C2_AR_C1 - 90" basePoint="32" id="33" length="14.0" lineColor="black" mx="0.1" my="0.1" name="S_AR_P" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point firstPoint="32" id="34" length="((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5) / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR_1" secondPoint="18" showLabel="true" type="alongLine" typeLine="none"/>
+            <point firstPoint="32" id="35" length="((Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) &lt; 5.5 ? (Line_C_C2 + Line_C2_C1 - #BenodigdeTaille) * 0.45 : 3.5) / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR_2" secondPoint="10" showLabel="true" type="alongLine" typeLine="none"/>
+            <line firstPoint="34" id="36" lineColor="black" secondPoint="33" typeLine="hair"/>
+            <line firstPoint="35" id="37" lineColor="black" secondPoint="33" typeLine="hair"/>
+
+            <!-- Vloeiende taillelijn AR: haaks op zijnaad (angle1="AngleLine_E3_D2 - 90") en haaks op MA (angle2="AngleLine_D2_D3 + 180") -->
+            <spline aScale="0" angle1="AngleLine_E3_D2 - 90" angle2="AngleLine_C2_AR_C1 + 180" color="black" id="38" length1="3" length2="3" penStyle="hair" point1="18" point4="34" type="simpleInteractive"/>
+            <spline aScale="0" angle1="AngleLine_C2_AR_C1" angle2="AngleLine_D2_D3 + 180" color="black" id="39" length1="5" length2="5" penStyle="hair" point1="35" point4="10" type="simpleInteractive"/>
+
+            <!-- Tailleband volgens reader 3.5, blz. 29 -->
+            <point angle="0" basePoint="1" id="101" length="#HeupBreedte + 30" lineColor="black" mx="0.1" my="0.1" name="TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="102" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="101" id="103" length="@TW + #TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="103" id="104" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB4" showLabel="true" type="endLine" typeLine="hair"/>
+            <line firstPoint="102" id="105" lineColor="black" secondPoint="104" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="106" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="103" id="107" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V2" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="106" id="108" lineColor="black" secondPoint="107" typeLine="dashDotLine"/>
+            <!-- knip MA_TB1 -->
+            <point angle="270" basePoint="101" id="110" length="#TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="110" id="111" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MA_TB1r" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB1 -->
+            <point angle="270" basePoint="101" id="114" length="#TB_Sluiting + Spl_C2_AR_S_AR_1 + Spl_S_AR_2_C1" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="114" id="115" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="114" id="116" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="116" id="117" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1b" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip MV_TB -->
+            <point angle="270" basePoint="101" id="118" length="#TB_Sluiting + @TW / 2" lineColor="black" mx="0.1" my="0.1" name="MV_TB" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="118" id="119" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MV_TBr" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB2 -->
+            <point angle="270" basePoint="101" id="122" length="#TB_Sluiting + @TW - (Spl_C2_AR_S_AR_1 + Spl_S_AR_2_C1)" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="122" id="123" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="122" id="124" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="124" id="125" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2b" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="130" length="#TB_Breedte * 0.5" lineColor="black" mx="0.1" my="0.1" name="Rvd1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="131" length="#TB_Sluiting + 6" lineColor="black" mx="0.1" my="0.1" name="Rvd2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="132" length="@TW - 4" lineColor="black" mx="0.1" my="0.1" name="Rvd3" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="131" id="133" lineColor="black" secondPoint="132" typeLine="hair"/>
+        </calculation>
+        <modeling/>
+        <details/>
+    </draw>
+</pattern>

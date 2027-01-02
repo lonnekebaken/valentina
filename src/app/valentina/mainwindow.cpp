@@ -28,6 +28,8 @@
 
 #include "mainwindow.h"
 
+#include <QFile>
+#include <QMenu>
 #include <QAction>
 #include <QComboBox>
 #include <QPointer>
@@ -6947,9 +6949,11 @@ void MainWindow::CreateActions()
     connect(ui->actionLoadWatermark, &QAction::triggered, this, &MainWindow::LoadWatermark);
     connect(ui->actionRemoveWatermark, &QAction::triggered, this, &MainWindow::RemoveWatermark);
 
-            // === CUSTOM SCHOOLMETHODE WERKBALK (MODEL 1: ROKKEN) ===
-    QToolBar *schoolRokToolBar = addToolBar(tr("Schoolmethode: Rokken"));
-    schoolRokToolBar->setObjectName("SchoolRokToolBar");
+    // === SCHOOLMETHODE: MENU "ROK" ===
+    auto *menuRok = new QMenu(tr("Rok"), this);
+    menuRok->setObjectName(QStringLiteral("menuRok"));
+    menuRok->setToolTipsVisible(true);
+    ui->menuBar->insertMenu(ui->menuHelp->menuAction(), menuRok);
 
     auto openSchoolRok = [this](const QString &templateName) {
         const QString appPath = QCoreApplication::applicationFilePath();
@@ -6966,33 +6970,33 @@ void MainWindow::CreateActions()
         }
     };
 
-    QAction *actBasisRok = schoolRokToolBar->addAction(tr("1. Rechte Basisrok"));
+    QAction *actBasisRok = menuRok->addAction(tr("Rechte Basisrok"));
     actBasisRok->setToolTip(tr("Open schaalbare rechte basisrok (automatisch 1 of 2 suçons AR bij hoog surplus)"));
     connect(actBasisRok, &QAction::triggered, this, [openSchoolRok]() {
         openSchoolRok("01_rechte_basisrok.val");
     });
 
-    QAction *actGerendeRok = schoolRokToolBar->addAction(tr("2. Gérende Rok"));
+    QAction *actGerendeRok = menuRok->addAction(tr("Gérende Rok"));
     actGerendeRok->setToolTip(tr("Open schaalbare gérende rok (met instelbare zoomwijdte D1-D3)"));
     connect(actGerendeRok, &QAction::triggered, this, [openSchoolRok]() {
         openSchoolRok("02_gerende_rok.val");
     });
 
-    QAction *actHalveCirkel = schoolRokToolBar->addAction(tr("3. Halve Cirkelrok"));
+    QAction *actHalveCirkel = menuRok->addAction(tr("Halve Cirkelrok"));
     actHalveCirkel->setToolTip(tr("Open schaalbare halve cirkelrok (straal 1/3 TW - 2 cm)"));
     connect(actHalveCirkel, &QAction::triggered, this, [openSchoolRok]() {
         openSchoolRok("03_halve_cirkelrok.val");
     });
 
-    QAction *actHeleCirkel = schoolRokToolBar->addAction(tr("4. Hele Cirkelrok"));
+    QAction *actHeleCirkel = menuRok->addAction(tr("Hele Cirkelrok"));
     actHeleCirkel->setToolTip(tr("Open schaalbare hele cirkelrok (straal 1/6 TW - 1 cm)"));
     connect(actHeleCirkel, &QAction::triggered, this, [openSchoolRok]() {
         openSchoolRok("04_hele_cirkelrok.val");
     });
 
-    schoolRokToolBar->addSeparator();
+    menuRok->addSeparator();
 
-    QAction *actKlantMaten = schoolRokToolBar->addAction(tr("Klantmaten Openen"));
+    QAction *actKlantMaten = menuRok->addAction(tr("Klantmaten Openen"));
     actKlantMaten->setToolTip(tr("Open het maattabel-venster (Tape) om TW, HW, Hh, Vl, Al en Zl van de klant aan te passen"));
     connect(actKlantMaten, &QAction::triggered, this, [this]() {
         const QString tapePath = QCoreApplication::applicationDirPath() + "/tape.exe";
@@ -7007,8 +7011,7 @@ void MainWindow::CreateActions()
                                      tr("Open in Tape het bestand: %1").arg(vitPath));
         }
     });
-
-    }
+}
 
 //---------------------------------------------------------------------------------------------------------------------
 void MainWindow::InitAutoSave()

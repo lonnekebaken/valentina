@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <vit>
-    <version>0.5.0</version>
+    <!--Measurements created with Valentina-->
+    <version>0.6.0</version>
     <read-only>false</read-only>
     <notes>Standaard klantmaten volgens schoolmethode - Basisrok</notes>
     <unit>cm</unit>
     <pm_system>998</pm_system>
     <personal>
-        <family-name>Klant</family-name>
-        <given-name>Standaard</given-name>
+        <customer>Standaard Klant</customer>
         <birth-date>1990-01-01</birth-date>
         <gender>female</gender>
         <email/>

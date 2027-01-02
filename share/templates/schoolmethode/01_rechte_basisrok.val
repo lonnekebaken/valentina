@@ -52,8 +52,8 @@
             <line firstPoint="7" id="18" lineColor="black" secondPoint="6" typeLine="hair"/>
 
             <!-- Heuprondingen -->
-            <spline aScale="0" angle1="265" angle2="90" color="black" id="19" length1="6" length2="6" penStyle="hair" point1="11" point4="5" type="simpleInteractive"/>
-            <spline aScale="0" angle1="275" angle2="90" color="black" id="20" length1="6" length2="6" penStyle="hair" point1="12" point4="5" type="simpleInteractive"/>
+            <spline aScale="0" angle1="270 + 115 * #HeupUitnameVR / (@Zl - @Vl + @Hh)" angle2="90" color="black" id="19" length1="(@Zl - @Vl + @Hh) / 3" length2="(@Zl - @Vl + @Hh) / 3" penStyle="hair" point1="11" point4="5" type="simpleInteractive"/>
+            <spline aScale="0" angle1="270 - 115 * #HeupUitnameAR / (@Zl - @Vl + @Hh)" angle2="90" color="black" id="20" length1="(@Zl - @Vl + @Hh) / 3" length2="(@Zl - @Vl + @Hh) / 3" penStyle="hair" point1="12" point4="5" type="simpleInteractive"/>
 
             <!-- Hulp-taillelijnen -->
             <line firstPoint="1" id="21" lineColor="black" secondPoint="11" typeLine="dashLine"/>

@@ -3,8 +3,9 @@ from PIL import ImageGrab
 from pywinauto import mouse,keyboard,Desktop
 exe,val,out=sys.argv[1:4]
 n=0
+pre=sys.argv[4] if len(sys.argv)>4 else ''
 def shot(name):
-    global n; time.sleep(1.5); im=ImageGrab.grab().convert('RGB'); im.save(f"{out}/{n:02d}_{name}.png"); n+=1; return im
+    global n; time.sleep(1.5); im=ImageGrab.grab().convert('RGB'); im.save(f"{out}/{pre}{n:02d}_{name}.png"); n+=1; return im
 p=subprocess.Popen([exe,val]); time.sleep(20)
 keyboard.send_keys('{ENTER}'); time.sleep(3); keyboard.send_keys('{ESC}'); time.sleep(2)
 shot('start')
@@ -43,9 +44,12 @@ def press(c):
     mouse.move(coords=c); time.sleep(.4); mouse.press(coords=c); time.sleep(.2); mouse.release(coords=c); time.sleep(1)
 mouse.click(coords=(46,468)); time.sleep(1); mouse.click(coords=(134,663)); time.sleep(1)
 c=pink(); mouse.move(coords=(c[0]-30,c[1])); time.sleep(.5)
-press(c); shot('a')
+
+for dx in (-1,0,1,2):
+    press((c[0]+dx,c[1])); mouse.move(coords=(c[0]-40,c[1]+5)); shot('a%d'%(dx+1)); 
+
 c2=(c[0]-50,c[1]+5)
-for k in range(3):
+for k in range(1):
     mouse.move(coords=(c2[0]+k*5,c2[1])); time.sleep(.5); shot('m'); press((c2[0]+k*5,c2[1])); shot('k')
 for w in Desktop(backend='uia').windows():
     print('win',w.window_text(),w.rectangle(),flush=True)
@@ -57,4 +61,4 @@ keyboard.send_keys('{ENTER}'); time.sleep(3); shot('nieuwe_curve')
 keyboard.send_keys('{ESC}{ESC}'); time.sleep(1)
 keyboard.send_keys('^s'); time.sleep(3); shot('opgeslagen')
 print("alive",p.poll(),flush=True); p.kill()
-import shutil; shutil.copy(val,out+'/gui_na.val')
+import shutil; shutil.copy(val,out+'/gui_na'+pre+'.val')

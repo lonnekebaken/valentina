@@ -18,6 +18,12 @@ jobs:
           run-id: 53301916408
           github-token: ${{ github.token }}
           path: app
+      - uses: actions/download-artifact@v5
+        with:
+          name: Valentina-Schoolmethode-Windows
+          run-id: 53287088018
+          github-token: ${{ github.token }}
+          path: appoud
       - name: Exporteer patroondelen
         shell: pwsh
         run: |
@@ -49,6 +55,8 @@ jobs:
           pip install pywinauto pillow
           $exe = (Get-ChildItem app -Recurse -Filter valentina.exe | Select-Object -First 1).FullName
           python ci-test/in/gui.py $exe (Resolve-Path ci-test/in/gui.val).Path (Resolve-Path ci-test/out).Path
+          $oud = (Get-ChildItem appoud -Recurse -Filter valentina.exe | Select-Object -First 1).FullName
+          python ci-test/in/gui.py $oud (Resolve-Path ci-test/in/guibase.val).Path (Resolve-Path ci-test/out).Path 5
       - name: Resultaten opslaan
         shell: bash
         run: |

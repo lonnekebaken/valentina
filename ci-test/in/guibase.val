@@ -148,8 +148,8 @@
             <point angle="270" basePoint="2021" id="2022" length="@TW / 2 + 5" lineColor="black" mx="0.1" my="0.1" name="H_TB_s2" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="0" basePoint="2022" id="2023" length="4" lineColor="black" mx="0.1" my="0.1" name="H_TB_s3" showLabel="false" type="endLine" typeLine="none"/>
             <point angle="270" basePoint="2023" id="2024" length="16" lineColor="black" mx="0.1" my="0.1" name="H_TB_s4" showLabel="false" type="endLine" typeLine="none"/>
-        <spline aScale="0" color="deeppink" curve="19" extendCurved="true" extendEnd="6" extendStart="6" id="5001" name="Test0" penStyle="dashLine" type="parallelCurve" width="3"/>
-<spline aScale="0" color="blue" curve="19" extendCurved="false" extendEnd="6" extendStart="6" id="5002" name="Test1" penStyle="dashLine" type="parallelCurve" width="-3"/>
+        <spline aScale="0" color="deeppink" curve="19" id="5001" name="Test0" penStyle="dashLine" type="parallelCurve" width="3"/>
+<spline aScale="0" color="blue" curve="19" id="5002" name="Test1" penStyle="dashLine" type="parallelCurve" width="-3"/>
 </calculation>
         <modeling>
             <spline id="3001" idObject="29" type="modelingSpline"/>

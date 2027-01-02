@@ -150,6 +150,11 @@
             <point angle="270" basePoint="2023" id="2024" length="16" lineColor="black" mx="0.1" my="0.1" name="H_TB_s4" showLabel="false" type="endLine" typeLine="none"/>
         <spline aScale="0" color="deeppink" curve="19" extendCurved="true" extendEnd="6" extendStart="6" id="5001" name="Test0" penStyle="dashLine" type="parallelCurve" width="3"/>
 <spline aScale="0" color="blue" curve="19" extendCurved="false" extendEnd="6" extendStart="6" id="5002" name="Test1" penStyle="dashLine" type="parallelCurve" width="-3"/>
+<point id="5300" name="K0" mx="0.1" my="0.1" type="cutSplinePath" splinePath="5001" length="0" curveName1="K0a" curveName2="K0b" segment1Id="5301" segment2Id="5302" segment1Mx="0" segment1My="0" segment2Mx="0" segment2My="0"/>
+<point id="5303" name="K1" mx="0.1" my="0.1" type="cutSplinePath" splinePath="5001" length="CurrentLength" curveName1="K1a" curveName2="K1b" segment1Id="5304" segment2Id="5305" segment1Mx="0" segment1My="0" segment2Mx="0" segment2My="0"/>
+<point id="5306" name="R0" mx="0.1" my="0.1" type="cutSplinePath" splinePath="5002" length="0" curveName1="R0a" curveName2="R0b" segment1Id="5307" segment2Id="5308" segment1Mx="0" segment1My="0" segment2Mx="0" segment2My="0"/>
+<point id="5309" name="R1" mx="0.1" my="0.1" type="cutSplinePath" splinePath="5002" length="CurrentLength" curveName1="R1a" curveName2="R1b" segment1Id="5310" segment2Id="5311" segment1Mx="0" segment1My="0" segment2Mx="0" segment2My="0"/>
+<point id="5400" name="X1" mx="0.1" my="0.1" type="curveIntersectAxis" typeLine="none" lineColor="black" angle="AngleLine_D_D2" basePoint="2" curve="5002" name1="Xa" name2="Xb" segment1Id="5401" segment2Id="5402" segment1Mx="0" segment1My="0" segment2Mx="0" segment2My="0"/>
 </calculation>
         <modeling>
             <spline id="3001" idObject="29" type="modelingSpline"/>
@@ -221,7 +226,7 @@
             <point id="3069" idObject="2020" type="pin"/>
             <point id="3070" idObject="2022" type="pin"/>
             <point id="3071" idObject="2024" type="pin"/>
-        <spline id="5101" idObject="5001" type="modelingPath"/><spline id="5102" idObject="5002" type="modelingPath"/><path cut="false" id="5201" name="T0" type="2" typeLine="hair" visible="1"><nodes><node idObject="5101" type="NodeSplinePath"/></nodes></path><path cut="false" id="5202" name="T1" type="2" typeLine="hair" visible="1"><nodes><node idObject="5102" type="NodeSplinePath"/></nodes></path></modeling>
+        <spline id="5101" idObject="5001" type="modelingPath"/><spline id="5102" idObject="5002" type="modelingPath"/><path cut="false" id="5201" name="T0" type="2" typeLine="hair" visible="1"><nodes><node idObject="5101" type="NodeSplinePath"/></nodes></path><path cut="false" id="5202" name="T1" type="2" typeLine="hair" visible="1"><nodes><node idObject="5102" type="NodeSplinePath"/></nodes></path><point id="5501" idObject="5400" mx="0.1" my="0.1" showLabel="false" type="modeling"/><point id="5502" idObject="1" mx="0.1" my="0.1" showLabel="false" type="modeling"/><path cut="false" id="5503" name="X" type="2" typeLine="dotLine" visible="1"><nodes><node idObject="5501" type="NodePoint"/><node idObject="5502" type="NodePoint"/></nodes></path></modeling>
         <details>
                 <detail forbidFlipping="true" forceFlipping="false" id="3023" inLayout="true" mx="-6" my="0" name="Voorpand" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{ef1546e0-8a3e-5f6d-bfb6-057f39152f82}" version="2" width="1">
                     <data annotation="" fontSize="24" foldPosition="" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" visible="true" width="10" topLeftPin="3013" bottomRightPin="3014"><line alignment="4" bold="true" italic="false" sfIncrement="4" text="school voor Mode"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Klas:"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Rechte basisrok"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Stofsoort: B"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Patroondeel: VP"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="1 X knippen"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="MV stofvouw"/></data>
@@ -239,7 +244,7 @@
                         <node after="0" before="5 - 2 * #Confectierijp" idObject="3009" type="NodePoint" />
                         <node after="1" before="0" idObject="3010" type="NodePoint" />
                     </nodes>
-                    <iPaths><record path="3019"/><record path="3022"/><record path="5201"/><record path="5202"/></iPaths>
+                    <iPaths><record path="3019"/><record path="3022"/><record path="5201"/><record path="5202"/><record path="5503"/></iPaths>
                     <pins><record>3011</record><record>3012</record><record>3013</record><record>3014</record></pins>
                     <placeLabels><record>3015</record></placeLabels>
                 </detail>

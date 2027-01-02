@@ -40,24 +40,58 @@ def rclick():
     mouse.press(button='right',coords=c); mouse.release(button='right',coords=c); time.sleep(1)
     return c
 
-def press(c):
-    mouse.move(coords=c); time.sleep(.4); mouse.press(coords=c); time.sleep(.2); mouse.release(coords=c); time.sleep(1)
+def press(c,b='left'):
+    mouse.move(coords=c); time.sleep(.3); mouse.press(button=b,coords=c); time.sleep(.1); mouse.release(button=b,coords=c); time.sleep(.4)
+from PIL import ImageChops
+def veld(): return ImageGrab.grab().convert('RGB').crop((70,125,735,430))
+def verschil(a,b): return sum(1 for q in ImageChops.difference(a,b).convert('L').getdata() if q>25)
 mouse.click(coords=(46,468)); time.sleep(1); mouse.click(coords=(134,663)); time.sleep(1)
-c=pink(); mouse.move(coords=(c[0]-30,c[1])); time.sleep(.5)
-
-for dx in (-1,0,1,2):
-    press((c[0]+dx,c[1])); mouse.move(coords=(c[0]-40,c[1]+5)); shot('a%d'%(dx+1)); 
-
-c2=(c[0]-50,c[1]+5)
-for k in range(1):
-    mouse.move(coords=(c2[0]+k*5,c2[1])); time.sleep(.5); shot('m'); press((c2[0]+k*5,c2[1])); shot('k')
-for w in Desktop(backend='uia').windows():
-    print('win',w.window_text(),w.rectangle(),flush=True)
-
-for w in Desktop(backend='uia').windows(process=p.pid):
-    for e in w.descendants():
-        if e.element_info.control_type in('Spinner','CheckBox','ComboBox') and 'arallel' in str(e.element_info.automation_id): print('  ',e.element_info.control_type,e.element_info.automation_id[-45:],e.rectangle(),flush=True)
-keyboard.send_keys('{ENTER}'); time.sleep(3); shot('nieuwe_curve')
+mouse.move(coords=(250,300)); time.sleep(.5); basis=veld(); raak=False
+for y in range(192,272,3):
+    c=zoek('pink',(345,372),(y,y+1))
+    press(c); mouse.move(coords=(250,300)); time.sleep(.4)
+    v=verschil(basis,veld()); print('klik',c,v,flush=True)
+    if v>60: raak=True; break
+print('gekozen',raak,flush=True); shot('gekozen')
+def dialoog():
+    for w in Desktop(backend='uia').windows(process=p.pid):
+        for d in [w]+w.descendants(control_type='Window'):
+            if 'arallel' in d.window_text(): return d
+for k in range(3):
+    press((300,250-3*k)); time.sleep(1); d=dialoog()
+    if d: break
+shot('dialoog')
+if d:
+    sp=sorted(d.descendants(control_type='Spinner'),key=lambda e:e.rectangle().top)
+    cb=sorted(d.descendants(control_type='ComboBox'),key=lambda e:e.rectangle().top)
+    print([ (e.element_info.control_type,e.window_text(),str(e.rectangle())) for e in sp+cb],flush=True)
+    for e in sp[-2:]:
+        r=e.rectangle(); mouse.click(coords=(r.left+20,(r.top+r.bottom)//2)); keyboard.send_keys('^a5{TAB}'); time.sleep(.4)
+    r=cb[-1].rectangle(); mouse.click(coords=(r.left+20,(r.top+r.bottom)//2)); time.sleep(.5); keyboard.send_keys('{DOWN}{ENTER}'); shot('ingevuld')
+    keyboard.send_keys('{ENTER}'); time.sleep(3); shot('nieuwe_curve')
+    keyboard.send_keys('{ESC}'); time.sleep(1); na=veld()
+    # zoek de nieuwe curve via verschil met de uitgangssituatie
+    px=[]
+    df=ImageChops.difference(basis,na).convert('L')
+    for y in range(75,150,3):
+        xs=[x for x in range(150,290) if df.getpixel((x,y))>40]
+        if xs: px.append((70+xs[0],125+y)); px.append((70+xs[0]+1,125+y))
+    print('nieuwe curve',px[:6],flush=True)
+    def menu_open():
+        for m in Desktop(backend='uia').windows(process=p.pid):
+            for e in m.descendants(control_type='MenuItem'):
+                if e.window_text() in('Parallelle curve','Punt op kruising met'): return True
+    for c in px:
+        press(c,'right'); time.sleep(.7)
+        if menu_open(): print('menu',c,flush=True); break
+        keyboard.send_keys('{ESC}'); time.sleep(.3)
+    shot('menu_na')
+    keyboard.send_keys('{UP}{RIGHT}'); shot('submenu1')
+    keyboard.send_keys('{DOWN}{RIGHT}'); shot('submenu2')
+    keyboard.send_keys('{UP}{ENTER}'); time.sleep(3); shot('kruispunt_curve')
+    press(c,'right'); time.sleep(.7); keyboard.send_keys('{UP}{RIGHT}{ENTER}'); time.sleep(2); shot('opties_na')
+    keyboard.send_keys('{ESC}')
+    keyboard.send_keys('^z'); time.sleep(2); shot('ongedaan'); keyboard.send_keys('^y'); time.sleep(2); shot('opnieuw')
 keyboard.send_keys('{ESC}{ESC}'); time.sleep(1)
 keyboard.send_keys('^s'); time.sleep(3); shot('opgeslagen')
 print("alive",p.poll(),flush=True); p.kill()

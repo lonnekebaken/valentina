@@ -1,0 +1,4 @@
+gui exit 0
+pts_b exit 0
+gui_open exit 0
+pts_b_open exit 0

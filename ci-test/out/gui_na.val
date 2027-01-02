@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern>
+    <!--Pattern created with Valentina v1.1.1.none (https://smart-pattern.com.ua/).-->
+    <version>1.2.1</version>
+    <unit>cm</unit>
+    <description>Rechte Basisrok - Universeel voor elk lichaamstype</description>
+    <notes>Past automatisch sucons, zijnaad en MA-inname aan op basis van klantmaten (klein, normaal en groot surplus).</notes>
+    <measurements path="klant_maten_rok.vit"/>
+    <increments>
+        <increment description="Afstand D - D1" formula="(@HW / 2) + 1" name="#HeupBreedte"/>
+        <increment description="Afstand D - D2" formula="(#HeupBreedte / 2) - 1" name="#ZijnaadPos"/>
+        <increment description="Afstand C - X" formula="(@TW / 2) + 0.5" name="#BenodigdeTaille"/>
+        <increment description="Totale weg te werken ruimte" formula="#HeupBreedte - #BenodigdeTaille" name="#Surplus"/>
+        <!-- Slimme verdeling voor ALLE lichaamstypes (klein, normaal en groot surplus) -->
+        <increment description="1 = 2 sucons in AR, 0 = 1 sucon in AR" formula="#Surplus &gt; 12.5 ? 1 : 0" name="#TweeSuconsAR"/>
+        <increment description="Buiksucon VR (max 2 cm)" formula="#Surplus &lt; 5.5 ? (#Surplus * 0.30) : 2.0" name="#SuconVR"/>
+        <increment description="1e Zitvlaksucon AR (max 3.5 cm)" formula="#Surplus &lt; 5.5 ? (#Surplus * 0.45) : 3.5" name="#SuconAR1"/>
+        <increment description="Totale zijnaad-inname" formula="#Surplus &gt; 11.5 ? 6.0 : (#Surplus - (#SuconVR + #SuconAR1))" name="#HeupUitnameTot"/>
+        <increment description="Zijnaad-inname VR" formula="#HeupUitnameTot &gt; 1.0 ? ((#HeupUitnameTot / 2) + 0.5) : (#HeupUitnameTot * 0.6)" name="#HeupUitnameVR"/>
+        <increment description="Zijnaad-inname AR" formula="#HeupUitnameTot &gt; 1.0 ? ((#HeupUitnameTot / 2) - 0.5) : (#HeupUitnameTot * 0.4)" name="#HeupUitnameAR"/>
+        <increment description="Rest 0.5-1 cm op MA-naad (pag. 113)" formula="(#Surplus &gt; 11.5 &amp;&amp; #Surplus &lt;= 12.5) ? (#Surplus - 11.5) : 0" name="#MA_Inname"/>
+        <increment description="2e Zitvlaksucon AR bij groot surplus" formula="#TweeSuconsAR == 1 ? (#Surplus - 11.5) : 0" name="#SuconAR2"/>
+        <increment description="Breedte tailleband zichtbaar; totaal 2x" formula="3.0" name="#TB_Breedte"/>
+        <increment description="Over- of onderslag; 0 bij blinde rits" formula="3.0" name="#TB_Sluiting"/>
+        <increment description="0 = pasrijp (ruime naden), 1 = confectierijp" formula="0" name="#Confectierijp"/>
+    </increments>
+    <previewCalculations/>
+    <draw name="Rechte_Basisrok">
+        <calculation>
+            <!-- Basisconstructie -->
+            <point id="1" mx="0.1" my="0.1" name="C" showLabel="true" type="single" x="2.0" y="3.0"/>
+            <point angle="270" basePoint="1" id="2" length="@Hh" lineColor="black" mx="0.1" my="0.1" name="D" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="270" basePoint="2" id="3" length="@Vl - @Hh" lineColor="black" mx="0.1" my="0.1" name="E" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="2" id="4" length="#HeupBreedte" lineColor="black" mx="0.1" my="0.1" name="D1" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="2" id="5" length="#ZijnaadPos" lineColor="black" mx="0.1" my="0.1" name="D2" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point firstPoint="4" id="6" lineColor="black" mx="0.1" my="0.1" name="E1" secondPoint="3" showLabel="true" type="pointOfIntersection"/>
+            <point firstPoint="5" id="7" lineColor="black" mx="0.1" my="0.1" name="E2" secondPoint="3" showLabel="true" type="pointOfIntersection"/>
+            <point angle="90" basePoint="6" id="8" length="@Al" lineColor="black" mx="0.1" my="0.1" name="C1" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="90" basePoint="7" id="9" length="@Zl" lineColor="black" mx="0.1" my="0.1" name="C2" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="1" id="10" length="#BenodigdeTaille" lineColor="black" mx="0.1" my="0.1" name="X" showLabel="true" type="endLine" typeLine="none"/>
+            <!-- Heupuitname zijnaad & MA-inname -->
+            <point angle="180" basePoint="9" id="11" length="#HeupUitnameVR" lineColor="black" mx="0.1" my="0.1" name="C2_VR" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="9" id="12" length="#HeupUitnameAR" lineColor="black" mx="0.1" my="0.1" name="C2_AR" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="180" basePoint="8" id="13" length="#MA_Inname" lineColor="black" mx="0.1" my="0.1" name="C1_MA" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <!-- Omtreklijnen -->
+            <line firstPoint="1" id="14" lineColor="black" secondPoint="3" typeLine="hair"/>
+            <line firstPoint="13" id="15" lineColor="black" secondPoint="4" typeLine="hair"/>
+            <line firstPoint="4" id="16" lineColor="black" secondPoint="6" typeLine="hair"/>
+            <line firstPoint="3" id="17" lineColor="black" secondPoint="7" typeLine="hair"/>
+            <line firstPoint="7" id="18" lineColor="black" secondPoint="6" typeLine="hair"/>
+            <!-- Heuprondingen -->
+            <spline aScale="0" angle1="270 + 115 * #HeupUitnameVR / (@Zl - @Vl + @Hh)" angle2="90" color="black" id="19" length1="(@Zl - @Vl + @Hh) / 3" length2="(@Zl - @Vl + @Hh) / 3" penStyle="hair" point1="11" point4="5" type="simpleInteractive"/>
+            <spline aScale="0" angle1="270 - 115 * #HeupUitnameAR / (@Zl - @Vl + @Hh)" angle2="90" color="black" id="20" length1="(@Zl - @Vl + @Hh) / 3" length2="(@Zl - @Vl + @Hh) / 3" penStyle="hair" point1="12" point4="5" type="simpleInteractive"/>
+            <!-- Hulp-taillelijnen -->
+            <line firstPoint="1" id="21" lineColor="black" secondPoint="11" typeLine="dashLine"/>
+            <line firstPoint="12" id="22" lineColor="black" secondPoint="13" typeLine="dashLine"/>
+            <!-- Buiksucon VR (1/3 vanaf zijnaad, haaks op taillelijn, 7 cm lang) -->
+            <point firstPoint="11" id="23" length="Line_C_C2_VR / 3" lineColor="black" mx="0.1" my="0.1" name="S_VR_M" secondPoint="1" showLabel="true" type="alongLine" typeLine="none"/>
+            <point angle="0" basePoint="23" firstPoint="23" id="24" length="7.0" lineColor="black" mx="0.1" my="0.1" name="S_VR_P" secondPoint="1" showLabel="true" type="normal" typeLine="dashLine"/>
+            <point firstPoint="23" id="25" length="#SuconVR / 2" lineColor="black" mx="0.1" my="0.1" name="S_VR_1" secondPoint="11" showLabel="true" type="alongLine" typeLine="none"/>
+            <point firstPoint="23" id="26" length="#SuconVR / 2" lineColor="black" mx="0.1" my="0.1" name="S_VR_2" secondPoint="1" showLabel="true" type="alongLine" typeLine="none"/>
+            <line firstPoint="25" id="27" lineColor="black" secondPoint="24" typeLine="hair"/>
+            <line firstPoint="26" id="28" lineColor="black" secondPoint="24" typeLine="hair"/>
+            <!-- Taillelijn VR -->
+            <spline aScale="0" angle1="0" angle2="184" color="black" id="29" length1="4" length2="4" penStyle="hair" point1="1" point4="26" type="simpleInteractive"/>
+            <spline aScale="0" angle1="4" angle2="186" color="black" id="30" length1="3" length2="3" penStyle="hair" point1="25" point4="11" type="simpleInteractive"/>
+            <!-- 1e Zitvlaksucon AR (angle="180" zodat de punt netjes omlaag wijst!) -->
+            <point firstPoint="12" id="31" length="#TweeSuconsAR == 1 ? (5.0 + #SuconAR1 / 2) : (Line_C2_AR_C1_MA / 2)" lineColor="black" mx="0.1" my="0.1" name="S_AR1_M" secondPoint="13" showLabel="true" type="alongLine" typeLine="none"/>
+            <point angle="180" basePoint="31" firstPoint="31" id="32" length="#TweeSuconsAR == 1 ? 12.0 : 13.0" lineColor="black" mx="0.1" my="0.1" name="S_AR1_P" secondPoint="13" showLabel="true" type="normal" typeLine="dashLine"/>
+            <point firstPoint="31" id="33" length="#SuconAR1 / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR1_1" secondPoint="12" showLabel="true" type="alongLine" typeLine="none"/>
+            <point firstPoint="31" id="34" length="#SuconAR1 / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR1_2" secondPoint="13" showLabel="true" type="alongLine" typeLine="none"/>
+            <line firstPoint="33" id="35" lineColor="black" secondPoint="32" typeLine="hair"/>
+            <line firstPoint="34" id="36" lineColor="black" secondPoint="32" typeLine="hair"/>
+            <!-- 2e Zitvlaksucon AR (angle="180" zodat de punt omlaag wijst) -->
+            <point firstPoint="34" id="37" length="5.0 + (#SuconAR2 / 2)" lineColor="black" mx="0.1" my="0.1" name="S_AR2_M" secondPoint="13" showLabel="true" type="alongLine" typeLine="none"/>
+            <point angle="180" basePoint="37" firstPoint="37" id="38" length="#TweeSuconsAR == 1 ? 14.0 : 0.01" lineColor="black" mx="0.1" my="0.1" name="S_AR2_P" secondPoint="13" showLabel="true" type="normal" typeLine="dashLine"/>
+            <point firstPoint="37" id="39" length="#SuconAR2 / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR2_1" secondPoint="34" showLabel="true" type="alongLine" typeLine="none"/>
+            <point firstPoint="37" id="40" length="#SuconAR2 / 2" lineColor="black" mx="0.1" my="0.1" name="S_AR2_2" secondPoint="13" showLabel="true" type="alongLine" typeLine="none"/>
+            <line firstPoint="39" id="41" lineColor="black" secondPoint="38" typeLine="hair"/>
+            <line firstPoint="40" id="42" lineColor="black" secondPoint="38" typeLine="hair"/>
+            <!-- Taillelijn AR -->
+            <spline aScale="0" angle1="354" angle2="177" color="black" id="43" length1="3" length2="3" penStyle="hair" point1="12" point4="33" type="simpleInteractive"/>
+            <spline aScale="0" angle1="357" angle2="179" color="black" id="44" length1="2" length2="2" penStyle="hair" point1="34" point4="39" type="simpleInteractive"/>
+            <spline aScale="0" angle1="359" angle2="180" color="black" id="45" length1="3" length2="3" penStyle="hair" point1="40" point4="13" type="simpleInteractive"/>
+            <!-- Tailleband volgens reader 3.5, blz. 29 -->
+            <point angle="0" basePoint="1" id="101" length="#HeupBreedte + 15" lineColor="black" mx="0.1" my="0.1" name="TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="102" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="101" id="103" length="@TW + #TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="103" id="104" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB4" showLabel="true" type="endLine" typeLine="hair"/>
+            <line firstPoint="102" id="105" lineColor="black" secondPoint="104" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="106" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="103" id="107" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V2" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="106" id="108" lineColor="black" secondPoint="107" typeLine="dashDotLine"/>
+            <!-- knip MA_TB1 -->
+            <point angle="270" basePoint="101" id="110" length="#TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="110" id="111" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MA_TB1r" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB1 -->
+            <point angle="270" basePoint="101" id="114" length="#TB_Sluiting + Spl_C2_AR_S_AR1_1 + Spl_S_AR1_2_S_AR2_1 + Spl_S_AR2_2_C1_MA" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="114" id="115" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="114" id="116" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="116" id="117" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1b" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip MV_TB -->
+            <point angle="270" basePoint="101" id="118" length="#TB_Sluiting + @TW / 2" lineColor="black" mx="0.1" my="0.1" name="MV_TB" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="118" id="119" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MV_TBr" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB2 -->
+            <point angle="270" basePoint="101" id="122" length="#TB_Sluiting + @TW - (Spl_C2_AR_S_AR1_1 + Spl_S_AR1_2_S_AR2_1 + Spl_S_AR2_2_C1_MA)" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="122" id="123" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="122" id="124" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="124" id="125" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2b" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="130" length="#TB_Breedte * 0.5" lineColor="black" mx="0.1" my="0.1" name="Rvd1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="131" length="#TB_Sluiting + 6" lineColor="black" mx="0.1" my="0.1" name="Rvd2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="132" length="@TW - 4" lineColor="black" mx="0.1" my="0.1" name="Rvd3" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="131" id="133" lineColor="black" secondPoint="132" typeLine="hair"/>
+            <!-- Hulppunten voor draadrichting, stempel en boorgaten -->
+            <point firstPoint="24" id="2001" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_VR" secondPoint="23" showLabel="false" type="alongLine" typeLine="none"/>
+            <point angle="0" basePoint="2" id="2002" length="4" lineColor="black" mx="0.1" my="0.1" name="H_VP_g" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="90" basePoint="2002" id="2003" length="@Hh - 6" lineColor="black" mx="0.1" my="0.1" name="H_VP_gt" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2002" id="2004" length="@Vl - @Hh - 8" lineColor="black" mx="0.1" my="0.1" name="H_VP_gb" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2" id="2005" length="6" lineColor="black" mx="0.1" my="0.1" name="H_VP_s0" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2005" id="2006" length="3" lineColor="black" mx="0.1" my="0.1" name="H_VP_s1" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2006" id="2007" length="13" lineColor="black" mx="0.1" my="0.1" name="H_VP_s2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2007" id="2008" length="13" lineColor="black" mx="0.1" my="0.1" name="H_VP_s3" showLabel="false" type="endLine" typeLine="none"/>
+            <point firstPoint="32" id="2009" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_AR1" secondPoint="31" showLabel="false" type="alongLine" typeLine="none"/>
+            <point firstPoint="38" id="2010" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_AR2" secondPoint="37" showLabel="false" type="alongLine" typeLine="none"/>
+            <point angle="180" basePoint="4" id="2011" length="4" lineColor="black" mx="0.1" my="0.1" name="H_AP_g" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="90" basePoint="2011" id="2012" length="@Hh - 6" lineColor="black" mx="0.1" my="0.1" name="H_AP_gt" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2011" id="2013" length="@Vl - @Hh - 8" lineColor="black" mx="0.1" my="0.1" name="H_AP_gb" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="4" id="2014" length="19" lineColor="black" mx="0.1" my="0.1" name="H_AP_s0" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2014" id="2015" length="3" lineColor="black" mx="0.1" my="0.1" name="H_AP_s1" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2015" id="2016" length="13" lineColor="black" mx="0.1" my="0.1" name="H_AP_s2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2016" id="2017" length="13" lineColor="black" mx="0.1" my="0.1" name="H_AP_s3" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="2018" length="1.2" lineColor="black" mx="0.1" my="0.1" name="H_TB_boven" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2018" id="2019" length="#TB_Sluiting + 3" lineColor="black" mx="0.1" my="0.1" name="H_TB_boven2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2018" id="2020" length="@TW - 3" lineColor="black" mx="0.1" my="0.1" name="H_TB_onder" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="2021" length="1.8" lineColor="black" mx="0.1" my="0.1" name="H_TB_s1" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2021" id="2022" length="@TW / 2 + 5" lineColor="black" mx="0.1" my="0.1" name="H_TB_s2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2022" id="2023" length="4" lineColor="black" mx="0.1" my="0.1" name="H_TB_s3" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2023" id="2024" length="16" lineColor="black" mx="0.1" my="0.1" name="H_TB_s4" showLabel="false" type="endLine" typeLine="none"/>
+            <spline aScale="0" color="deeppink" curve="19" extendCurved="true" extendEnd="6" extendStart="6" id="5001" name="Test0" penStyle="dashLine" type="parallelCurve" width="3"/>
+            <spline aScale="0" color="blue" curve="19" extendCurved="false" extendEnd="6" extendStart="6" id="5002" name="Test1" penStyle="dashLine" type="parallelCurve" width="-3"/>
+            <spline aScale="0" color="#000000" curve="5001" extendCurved="true" extendEnd="5" extendStart="5" id="5203" name="CurveOffset_2" penStyle="hair" type="parallelCurve" width="9.69542"/>
+            <point curveName1="A1LSubCurve" curveName2="A1RSubCurve" id="5204" length="0" mx="0.4" my="0.65" name="A1" segment1Id="5205" segment1Mx="0.4" segment1My="0.65" segment2Id="5206" segment2Mx="0.4" segment2My="0.4" showLabel="true" splinePath="5203" type="cutSplinePath"/>
+            <point curveName1="A2LSubCurve" curveName2="A2RSubCurve" id="5207" length="CurrentLength" mx="0.4" my="0.65" name="A2" segment1Id="5208" segment1Mx="0.4" segment1My="0.65" segment2Id="5209" segment2Mx="0.4" segment2My="0.4" showLabel="true" splinePath="5203" type="cutSplinePath"/>
+            <point curve1="5203" curve1Name1="A3L1SubCurve" curve1Name2="A3R1SubCurve" curve2="29" curve2Name1="C_S_VR_2__2ls" curve2Name2="C_S_VR_2__2rs" hCrossPoint="1" id="5210" mx="0.4" my="0.65" name="A3" segment1Id="5211" segment1Mx="0.4" segment1My="0.65" segment2Id="5212" segment2Mx="0.4" segment2My="0.4" segment3Id="5213" segment3Mx="0.4" segment3My="0.65" segment4Id="5214" segment4Mx="0.4" segment4My="0.65" showLabel="true" type="pointOfIntersectionCurves" vCrossPoint="1"/>
+        </calculation>
+        <modeling>
+            <spline id="3001" idObject="29" type="modelingSpline"/>
+            <point id="3002" idObject="26" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3003" idObject="25" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <spline id="3004" idObject="30" type="modelingSpline"/>
+            <point id="3005" idObject="11" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <spline id="3006" idObject="19" type="modelingSpline"/>
+            <point id="3007" idObject="5" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3008" idObject="7" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3009" idObject="3" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3010" idObject="1" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3011" idObject="2003" type="pin"/>
+            <point id="3012" idObject="2004" type="pin"/>
+            <point id="3013" idObject="2006" type="pin"/>
+            <point id="3014" idObject="2008" type="pin"/>
+            <point angle="0" height="1" id="3015" idObject="2001" placeLabelType="2" type="placeLabel" visible="1" width="1"/>
+            <point id="3016" idObject="25" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3017" idObject="24" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3018" idObject="26" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <path cut="false" id="3019" name="Sucon VR" type="2" typeLine="dashLine" visible="1">
+                <nodes>
+                    <node idObject="3016" type="NodePoint"/>
+                    <node idObject="3017" type="NodePoint"/>
+                    <node idObject="3018" type="NodePoint"/>
+                </nodes>
+            </path>
+            <point id="3020" idObject="2" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3021" idObject="5" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <path cut="false" id="3022" name="Heuplijn VR" type="2" typeLine="dashLine" visible="1">
+                <nodes>
+                    <node idObject="3020" type="NodePoint"/>
+                    <node idObject="3021" type="NodePoint"/>
+                </nodes>
+            </path>
+            <point id="3024" idObject="13" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3025" idObject="4" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3026" idObject="6" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3027" idObject="7" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3028" idObject="5" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <spline id="3029" idObject="20" type="modelingSpline"/>
+            <point id="3030" idObject="12" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <spline id="3031" idObject="43" type="modelingSpline"/>
+            <point id="3032" idObject="33" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3033" idObject="34" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <spline id="3034" idObject="44" type="modelingSpline"/>
+            <point id="3035" idObject="39" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3036" idObject="40" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <spline id="3037" idObject="45" type="modelingSpline"/>
+            <point id="3038" idObject="2012" type="pin"/>
+            <point id="3039" idObject="2013" type="pin"/>
+            <point id="3040" idObject="2015" type="pin"/>
+            <point id="3041" idObject="2017" type="pin"/>
+            <point angle="0" height="1" id="3042" idObject="2009" placeLabelType="2" type="placeLabel" visible="1" width="1"/>
+            <point angle="0" height="1" id="3043" idObject="2010" placeLabelType="2" type="placeLabel" visible="#TweeSuconsAR" width="1"/>
+            <point id="3044" idObject="33" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3045" idObject="32" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3046" idObject="34" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <path cut="false" id="3047" name="Sucon AR 1" type="2" typeLine="dashLine" visible="1">
+                <nodes>
+                    <node idObject="3044" type="NodePoint"/>
+                    <node idObject="3045" type="NodePoint"/>
+                    <node idObject="3046" type="NodePoint"/>
+                </nodes>
+            </path>
+            <point id="3048" idObject="39" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3049" idObject="38" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3050" idObject="40" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <path cut="false" id="3051" name="Sucon AR 2" type="2" typeLine="dashLine" visible="#TweeSuconsAR">
+                <nodes>
+                    <node idObject="3048" type="NodePoint"/>
+                    <node idObject="3049" type="NodePoint"/>
+                    <node idObject="3050" type="NodePoint"/>
+                </nodes>
+            </path>
+            <point id="3052" idObject="5" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3053" idObject="4" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <path cut="false" id="3054" name="Heuplijn AR" type="2" typeLine="dashLine" visible="1">
+                <nodes>
+                    <node idObject="3052" type="NodePoint"/>
+                    <node idObject="3053" type="NodePoint"/>
+                </nodes>
+            </path>
+            <point id="3056" idObject="101" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3057" idObject="102" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3058" idObject="111" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3059" idObject="116" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3060" idObject="119" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3061" idObject="124" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3062" idObject="104" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3063" idObject="103" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3064" idObject="122" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3065" idObject="118" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3066" idObject="114" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3067" idObject="110" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3068" idObject="2019" type="pin"/>
+            <point id="3069" idObject="2020" type="pin"/>
+            <point id="3070" idObject="2022" type="pin"/>
+            <point id="3071" idObject="2024" type="pin"/>
+            <spline id="5101" idObject="5001" type="modelingPath"/>
+            <spline id="5102" idObject="5002" type="modelingPath"/>
+            <path cut="false" id="5201" name="T0" type="2" typeLine="hair" visible="1">
+                <nodes>
+                    <node idObject="5101" type="NodeSplinePath"/>
+                </nodes>
+            </path>
+            <path cut="false" id="5202" name="T1" type="2" typeLine="hair" visible="1">
+                <nodes>
+                    <node idObject="5102" type="NodeSplinePath"/>
+                </nodes>
+            </path>
+        </modeling>
+        <details>
+            <detail forbidFlipping="true" forceFlipping="false" id="3023" inLayout="true" mx="-6" my="0" name="Voorpand" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{ef1546e0-8a3e-5f6d-bfb6-057f39152f82}" version="2" width="1">
+                <data annotation="" bottomRightPin="3014" foldPosition="" fontSize="24" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" topLeftPin="3013" visible="true" width="10">
+                    <line alignment="4" bold="true" italic="false" sfIncrement="4" text="school voor Mode"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Klas:"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Rechte basisrok"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Stofsoort: B"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Patroondeel: VP"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="1 X knippen"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="MV stofvouw"/>
+                </data>
+                <patternInfo height="10" mx="0" my="0" rotation="0" visible="false" width="10"/>
+                <grainline arrows="0" bottomPin="3012" enabled="true" length="10" mx="0" my="0" rotation="90" topPin="3011" visible="true"/>
+                <nodes>
+                    <node idObject="3001" reverse="0" type="NodeSpline"/>
+                    <node after="1" before="1" idObject="3002" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3003" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node idObject="3004" reverse="0" type="NodeSpline"/>
+                    <node after="2 - #Confectierijp" before="1" idObject="3005" type="NodePoint"/>
+                    <node idObject="3006" reverse="0" type="NodeSpline"/>
+                    <node after="2 - #Confectierijp" before="2 - #Confectierijp" idObject="3007" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="5 - 2 * #Confectierijp" before="2 - #Confectierijp" idObject="3008" passmark="true" passmarkAngle="intersectionRight" passmarkLine="one" type="NodePoint"/>
+                    <node after="0" before="5 - 2 * #Confectierijp" idObject="3009" type="NodePoint"/>
+                    <node after="1" before="0" idObject="3010" type="NodePoint"/>
+                </nodes>
+                <iPaths>
+                    <record path="3019"/>
+                    <record path="3022"/>
+                    <record path="5201"/>
+                    <record path="5202"/>
+                </iPaths>
+                <pins>
+                    <record>3011</record>
+                    <record>3012</record>
+                    <record>3013</record>
+                    <record>3014</record>
+                </pins>
+                <placeLabels>
+                    <record>3015</record>
+                </placeLabels>
+            </detail>
+            <detail forbidFlipping="true" forceFlipping="false" id="3055" inLayout="true" mx="6" my="0" name="Achterpand" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{9d8316dc-ba8e-5a38-b1cd-2ed48de6fe30}" version="2" width="1">
+                <data annotation="" bottomRightPin="3041" foldPosition="" fontSize="24" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" topLeftPin="3040" visible="true" width="10">
+                    <line alignment="4" bold="true" italic="false" sfIncrement="4" text="school voor Mode"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Klas:"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Rechte basisrok"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Stofsoort: B"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Patroondeel: AP"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="2 X knippen"/>
+                </data>
+                <patternInfo height="10" mx="0" my="0" rotation="0" visible="false" width="10"/>
+                <grainline arrows="0" bottomPin="3039" enabled="true" length="10" mx="0" my="0" rotation="90" topPin="3038" visible="true"/>
+                <nodes>
+                    <node after="2" before="1" idObject="3024" type="NodePoint"/>
+                    <node after="2" before="2" idObject="3025" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="5 - 2 * #Confectierijp" before="2" idObject="3026" passmark="true" passmarkAngle="intersectionLeft" passmarkLine="one" type="NodePoint"/>
+                    <node after="2 - #Confectierijp" before="5 - 2 * #Confectierijp" idObject="3027" passmark="true" passmarkAngle="intersectionRight" passmarkLine="one" type="NodePoint"/>
+                    <node after="2 - #Confectierijp" before="2 - #Confectierijp" idObject="3028" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node idObject="3029" reverse="1" type="NodeSpline"/>
+                    <node after="1" before="2 - #Confectierijp" idObject="3030" type="NodePoint"/>
+                    <node idObject="3031" reverse="0" type="NodeSpline"/>
+                    <node after="1" before="1" idObject="3032" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3033" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node idObject="3034" reverse="0" type="NodeSpline"/>
+                    <node after="1" before="1" idObject="3035" passmark="true" passmarkAngle="straightforward" passmarkLine="one" passmarkVisibilityFormula="#TweeSuconsAR" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3036" passmark="true" passmarkAngle="straightforward" passmarkLine="one" passmarkVisibilityFormula="#TweeSuconsAR" type="NodePoint"/>
+                    <node idObject="3037" reverse="0" type="NodeSpline"/>
+                </nodes>
+                <iPaths>
+                    <record path="3047"/>
+                    <record path="3051"/>
+                    <record path="3054"/>
+                </iPaths>
+                <pins>
+                    <record>3038</record>
+                    <record>3039</record>
+                    <record>3040</record>
+                    <record>3041</record>
+                </pins>
+                <placeLabels>
+                    <record>3042</record>
+                    <record>3043</record>
+                </placeLabels>
+            </detail>
+            <detail forbidFlipping="true" forceFlipping="false" id="3072" inLayout="true" mx="16" my="0" name="Tailleband" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{0e9f040c-3457-5186-8121-299fa2391495}" version="2" width="1">
+                <data annotation="" bottomRightPin="3071" foldPosition="" fontSize="14" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" topLeftPin="3070" visible="true" width="10">
+                    <line alignment="4" bold="true" italic="false" sfIncrement="4" text="TB - 1 X"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Rechte basisrok"/>
+                    <line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E  Stof: B"/>
+                </data>
+                <patternInfo height="10" mx="0" my="0" rotation="0" visible="false" width="10"/>
+                <grainline arrows="0" bottomPin="3069" enabled="true" length="10" mx="0" my="0" rotation="90" topPin="3068" visible="true"/>
+                <nodes>
+                    <node after="1" before="1" idObject="3056" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3057" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3058" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3059" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3060" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3061" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3062" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3063" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3064" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3065" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3066" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                    <node after="1" before="1" idObject="3067" passmark="true" passmarkAngle="straightforward" passmarkLine="one" type="NodePoint"/>
+                </nodes>
+                <pins>
+                    <record>3068</record>
+                    <record>3069</record>
+                    <record>3070</record>
+                    <record>3071</record>
+                </pins>
+            </detail>
+        </details>
+        <groups/>
+    </draw>
+</pattern>

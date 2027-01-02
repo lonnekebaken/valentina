@@ -176,7 +176,7 @@ auto VFunctionKeys::AddPointSpec() -> VFunctionSpec
     spec.apply = [this](const Values &values) -> QString
     {
         Edit(tr("punt toevoegen"),
-             [this, &values](VPatternEdit &edit)
+             [&values](VPatternEdit &edit)
              {
                  edit.SetHelpers(values.Choice(QStringLiteral("type")) == 1);
                  switch (values.Choice(QStringLiteral("where")))

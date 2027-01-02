@@ -123,3 +123,5 @@ A window capture is in device pixels. A viewer often displays that image scaled 
 A contour may not touch itself in one point, and it should not start inside an opening such as a dart. The seam allowance then fills the whole piece. `VContourEdit::Started()` picks an outer corner for new pieces.
 
 The Details list refreshes 800 ms after the last change. A screenshot or test that looks sooner sees the old layout marks.
+
+MSVC rejects an unused lambda capture (C5233) and GCC says nothing. Check new code with `clang++ -fsyntax-only -Wunused-lambda-capture` before a push.

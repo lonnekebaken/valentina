@@ -83,7 +83,7 @@ void VValentinaShortcutManager::UpdateShortcuts()
 
         VShortcutPreference preference;
         preference.defaults = shortcut.defaultShortcuts;
-        if (migrateBindings)
+        if (IsFunctionKeyMove(shortcut.type) ? storedScheme < functionKeysScheme : migrateBindings)
         {
             preference.previousDefaults = shortcut.previousDefaults;
         }

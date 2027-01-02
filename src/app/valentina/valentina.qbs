@@ -356,6 +356,28 @@ VToolApp {
     }
 
     Group {
+        name: "functionkeys"
+        prefix: "functionkeys/"
+        files: [
+            "vassemblydialogs.cpp",
+            "vassemblydialogs.h",
+            "vcontouredit.cpp",
+            "vcontouredit.h",
+            "vevolution.cpp",
+            "vevolution.h",
+            "vfunctiondialog.cpp",
+            "vfunctiondialog.h",
+            "vfunctionkeys.cpp",
+            "vfunctionkeys.h",
+            "vfunctionkeysdraft.cpp",
+            "vfunctionkeysgrading.cpp",
+            "vfunctionkeyspiece.cpp",
+            "vpatternedit.cpp",
+            "vpatternedit.h"
+        ]
+    }
+
+    Group {
         name: "Valentina RC"
         condition: qbs.targetOS.contains("windows")
         prefix: product.sourceDirectory + "/share/resources/"

@@ -482,6 +482,7 @@ void TST_VShortcutResolver::EmptyPlaceholderKeysSkipKnownActionsAndScheme()
 void TST_VShortcutResolver::SchemeKeepsBindingUpgradeSeparateFromCleanup()
 {
     QCOMPARE(VValentinaShortcutManager::bindingUpgradeScheme, 1);
-    QCOMPARE(VValentinaShortcutManager::shortcutScheme, 2);
+    QCOMPARE(VValentinaShortcutManager::shortcutScheme, 3);
+    QCOMPARE(VValentinaShortcutManager::functionKeysScheme, 3);
     QVERIFY(VValentinaShortcutManager::bindingUpgradeScheme < VValentinaShortcutManager::shortcutScheme);
 }

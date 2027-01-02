@@ -54,6 +54,7 @@ class DialogFinalMeasurements;
 class VWidgetGroups;
 class VWidgetDetails;
 class VWidgetDependencies;
+class VFunctionKeys;
 class QToolButton;
 class QProgressBar;
 class WatermarkWindow;
@@ -353,6 +354,7 @@ private:
     VWidgetGroups *m_groupsWidget{nullptr};
     VWidgetDetails *m_detailsWidget{nullptr};
     VWidgetDependencies *m_dependenciesWidget{nullptr};
+    VFunctionKeys *m_functionKeys{nullptr};
     VWidgetBackgroundImages *m_backgroundImagesWidget{nullptr};
     QSharedPointer<VLockGuard<char>> m_lock{nullptr};
 
@@ -517,6 +519,10 @@ private:
     auto SavePatternAs(const QString &fileName) -> bool;
 
     auto FullParsePattern() -> bool;
+    void RestoreAfterFullParse();
+
+    void InitFunctionKeys();
+    auto ParseForFunctionKeys(QString &error) -> bool;
 
     void RefreshPieceGeometry();
 };

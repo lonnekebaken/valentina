@@ -206,6 +206,7 @@
 #include "../vwidgets/vwidgetpopup.h"
 #include "core/vapplication.h"
 #include "core/vtooloptionspropertybrowser.h"
+#include "functionkeys/vfunctionkeys.h"
 #include "dialogs/dialogaboutapp.h"
 #include "dialogs/dialogaddbackgroundimage.h"
 #include "dialogs/dialogfinalmeasurements.h"
@@ -617,6 +618,7 @@ MainWindow::MainWindow(QWidget *parent)
             &MainWindow::PatternChangesWereSaved);
 
     InitAutoSave();
+    InitFunctionKeys();
 
     ReadSettings();
 
@@ -5134,6 +5136,13 @@ void MainWindow::FullParseFile()
         return;
     }
 
+    RestoreAfterFullParse();
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+/** @brief Brings the window in line with the new objects after a full parse. */
+void MainWindow::RestoreAfterFullParse()
+{
     QString patternPiece;
     if (m_comboBoxDraws->currentIndex() != -1)
     {
@@ -5170,6 +5179,87 @@ void MainWindow::FullParseFile()
 
     VMainGraphicsView::NewSceneRect(m_sceneDraw, VAbstractValApplication::VApp()->getSceneView());
     VMainGraphicsView::NewSceneRect(m_sceneDetails, VAbstractValApplication::VApp()->getSceneView());
+
+    m_functionKeys->PatternParsed();
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+/**
+ * @brief Parses a pattern that the function keys changed.
+ *
+ * Unlike FullParseFile() an error does not lock the window: the caller takes the change back and parses again.
+ */
+auto MainWindow::ParseForFunctionKeys(QString &error) -> bool
+{
+    m_toolOptions->ClearPropertyBrowser();
+    try
+    {
+        doc->Parse(Document::FullParse);
+        ParseBackgroundImages();
+    }
+    catch (const VExceptionUndo &)
+    {
+        error = tr("The result is not valid.");
+        return false;
+    }
+    catch (const VException &e)
+    {
+        error = e.ErrorMessage();
+        return false;
+    }
+    RestoreAfterFullParse();
+    return true;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void MainWindow::InitFunctionKeys()
+{
+    VFunctionKeysHost host;
+    host.window = this;
+    host.doc = doc;
+    host.data = pattern;
+    host.sceneDraw = m_sceneDraw;
+    host.sceneDetails = m_sceneDetails;
+    host.parse = [this](QString &error) -> bool { return ParseForFunctionKeys(error); };
+    host.prepare = [this](bool details)
+    {
+        if (details && doc->elementsByTagName(VAbstractPattern::TagDetail).isEmpty())
+        {
+            throw VException(tr("There are no pieces yet. Create one with F4 - Piece Extraction."));
+        }
+        if (details != ui->actionDetails->isChecked())
+        {
+            details ? ActionDetails(true) : ActionDraw(true);
+        }
+        ArrowTool(true);
+    };
+    host.activate = [this](const QString &name)
+    { GlobalChangePP(name.isEmpty() ? m_comboBoxDraws->itemText(m_comboBoxDraws->count() - 1) : name); };
+    host.dimensionSizes = [this]() -> QStringList
+    {
+        QStringList sizes;
+        for (int i = 0; not m_dimensionA.isNull() && i < m_dimensionA->count(); ++i)
+        {
+            sizes.append(m_dimensionA->itemText(i));
+        }
+        return sizes;
+    };
+    host.dimensionIndex = [this]() -> int { return m_dimensionA.isNull() ? 0 : m_dimensionA->currentIndex(); };
+    host.setDimension = [this](int index)
+    {
+        if (not m_dimensionA.isNull() && m_dimensionA->currentIndex() != index)
+        {
+            m_dimensionA->setCurrentIndex(index);
+            GradationChanged(); // do not wait for the timer
+        }
+    };
+    host.actions = {{QStringLiteral("intersection"), ui->actionLineIntersectTool},
+                    {QStringLiteral("straight"), ui->actionLineTool},
+                    {QStringLiteral("bezier"), ui->actionSplineTool},
+                    {QStringLiteral("extraction"), ui->actionNewDetailTool},
+                    {QStringLiteral("background"), ui->actionAddBackgroundImage}};
+    m_functionKeys = new VFunctionKeys(host);
+    m_functionKeys->setParent(this);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -5305,6 +5395,7 @@ void MainWindow::SetEnableWidgets(bool enable)
     m_comboBoxDraws->setEnabled(enableOnDrawStage);
     ui->actionOptionDraw->setEnabled(enableOnDrawStage);
     ui->actionSave->setEnabled(isWindowModified() && enable && not m_patternReadOnly);
+    m_functionKeys->SetEnabled(enableOnDesignStage && not m_patternReadOnly);
     ui->actionSaveAs->setEnabled(enable);
     ui->actionPattern_properties->setEnabled(enableOnDesignStage);
     ui->actionZoomIn->setEnabled(enable);

@@ -1165,7 +1165,7 @@
     <string>Show/hide control points and curve direction</string>
    </property>
    <property name="shortcut">
-    <string notr="true">F2</string>
+    <string notr="true">Ctrl+F2</string>
    </property>
    <property name="menuRole">
     <enum>QAction::MenuRole::NoRole</enum>

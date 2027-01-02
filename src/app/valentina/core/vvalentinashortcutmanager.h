@@ -42,7 +42,13 @@ public:
     // Bump only shortcutScheme for a one-time ini cleanup that does not change bindings. Raising
     // bindingUpgradeScheme again would restore a shortcut the user cleared after the earlier upgrade.
     static constexpr int bindingUpgradeScheme = 1;
-    static constexpr int shortcutScheme = 2;
+    static constexpr int shortcutScheme = 3;
+
+    // F1 - F8 switch the function key tabs, F9 and F10 show and hide the nest. Actions that had one of those keys
+    // moved in scheme 3.
+    static constexpr int functionKeysScheme = 3;
+    static auto IsFunctionKeyMove(VShortcutAction type) -> bool
+    { return type == VShortcutAction::CurveDetails || type == VShortcutAction::ReloadPieceLabels; }
 
     explicit VValentinaShortcutManager(QObject *parent = nullptr);
     ~VValentinaShortcutManager() override = default;
@@ -108,12 +114,12 @@ inline auto VValentinaShortcutManager::DefaultShortcuts() -> QList<VSShortcut>
         {VShortcutAction::InteractiveTools, {QKeySequence(Qt::ControlModifier | Qt::Key_D).toString()}, {}},
         {VShortcutAction::TableOfVariables, {QKeySequence(Qt::ControlModifier | Qt::Key_T).toString()}, {}},
         {VShortcutAction::Quit, KeyBindingsToStringList(QKeySequence::Quit), {}},
-        {VShortcutAction::CurveDetails, {QKeySequence(Qt::Key_F2).toString()}, {}},
+        upgraded(VShortcutAction::CurveDetails, chord(Qt::Key_F2, Qt::ControlModifier), chord(Qt::Key_F2)),
         {VShortcutAction::ShowSegmentLabels, {}, {}},
         // Ctrl+I is Point of intersection curve and axis now.
         upgraded(VShortcutAction::FinalMeasurements, chord(Qt::Key_I, Qt::ControlModifier | Qt::ShiftModifier),
                  chord(Qt::Key_I, Qt::ControlModifier)),
-        {VShortcutAction::ReloadPieceLabels, {QKeySequence(Qt::Key_F9).toString()}, {}},
+        upgraded(VShortcutAction::ReloadPieceLabels, chord(Qt::Key_F9, Qt::ControlModifier), chord(Qt::Key_F9)),
         {VShortcutAction::CaseSensitiveMatch, {QKeySequence(Qt::AltModifier | Qt::Key_C).toString()}, {}},
         {VShortcutAction::WholeWordMatch, {QKeySequence(Qt::AltModifier | Qt::Key_W).toString()}, {}},
         {VShortcutAction::RegexMatch, {QKeySequence(Qt::AltModifier | Qt::Key_X).toString()}, {}},

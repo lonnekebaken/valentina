@@ -36,23 +36,17 @@ def rclick():
     c=pink(); mouse.move(coords=(c[0]-40,c[1])); time.sleep(.5); mouse.move(coords=c); time.sleep(.7)
     mouse.press(button='right',coords=c); mouse.release(button='right',coords=c); time.sleep(1)
     return c
-rclick(); shot('menu')
-keyboard.send_keys('{UP}{RIGHT}'); shot('submenu')
-keyboard.send_keys('{ENTER}'); time.sleep(3); shot('na_kruispunt')
-rclick(); keyboard.send_keys('{DOWN}{ENTER}'); time.sleep(2); shot('opties')
-keyboard.send_keys('{ESC}'); time.sleep(1)
+
+def press(c):
+    mouse.move(coords=c); time.sleep(.4); mouse.press(coords=c); time.sleep(.2); mouse.release(coords=c); time.sleep(1)
 mouse.click(coords=(46,468)); time.sleep(1); mouse.click(coords=(134,663)); time.sleep(1)
-c=pink(); mouse.move(coords=(c[0]-40,c[1])); time.sleep(.5); mouse.move(coords=c); time.sleep(.7); mouse.click(coords=c); shot('gereedschap')
-c2=(c[0]-60,c[1]+5)
-mouse.move(coords=c2); shot('voorbeeld')
-mouse.click(coords=c2); time.sleep(1); shot('klik1')
-mouse.click(coords=c2); time.sleep(1); shot('dialoog')
-for w in Desktop(backend='uia').windows(process=p.pid):
-    for d in [w]+w.children():
-        print('win',d.window_text(),d.element_info.control_type,d.rectangle(),flush=True)
-        if d.element_info.control_type=='Window' and 'arallel' in d.window_text():
-            for e in d.descendants():
-                if e.element_info.control_type in('Spinner','CheckBox','ComboBox','Button','Edit'): print('  ',e.element_info.control_type,e.element_info.automation_id[-40:],e.window_text()[:40],e.rectangle(),flush=True)
+c=pink('blue'); mouse.move(coords=(c[0]-20,c[1])); time.sleep(.5)
+press(c); shot('a')
+c2=(c[0]+60,c[1]+5)
+for k in range(3):
+    mouse.move(coords=(c2[0]+k*5,c2[1])); time.sleep(.5); shot('m'); press((c2[0]+k*5,c2[1])); shot('k')
+for w in Desktop(backend='uia').windows():
+    print('win',w.window_text(),w.rectangle(),flush=True)
 keyboard.send_keys('{ENTER}'); time.sleep(3); shot('nieuwe_curve')
 keyboard.send_keys('{ESC}{ESC}'); time.sleep(1)
 keyboard.send_keys('^s'); time.sleep(3); shot('opgeslagen')

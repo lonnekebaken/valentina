@@ -1,0 +1,2 @@
+gui exit 0
+gui_open exit 0

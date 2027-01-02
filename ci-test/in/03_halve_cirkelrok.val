@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern>
+    <!--Pattern created with Valentina-->
+    <version>1.1.3</version>
+    <unit>cm</unit>
+    <description>Halve Cirkelrok - Schoolmethode (Pagina 97)</description>
+    <notes>Straal A-B = 1/3 TW - 2 cm, inclusief schuine draadrichting (MV/MA).</notes>
+    <measurements path="klant_maten_rok.vit"/>
+    <increments>
+        <increment name="#StraalTaille" formula="(@TW / 3) - 2" description="Afstand A - B (1/3 TW min 2 cm)"/>
+        <increment name="#StraalZoom" formula="#StraalTaille + @Vl" description="Afstand A - C (Straal + Roklengte)"/>
+        <increment name="#TB_Breedte" formula="3.0" description="Breedte tailleband zichtbaar; totaal 2x"/>
+        <increment name="#TB_Sluiting" formula="3.0" description="Over- of onderslag; 0 bij blinde rits"/>
+        <increment name="#Confectierijp" formula="0" description="0 = pasrijp (ruime naden), 1 = confectierijp"/>
+    </increments>
+    <previewCalculations/>
+    <draw name="Halve_Cirkelrok">
+        <calculation>
+            <point id="1" mx="0.1" my="0.1" name="A" showLabel="true" type="single" x="2.0" y="2.0"/>
+            <point angle="270" basePoint="1" id="2" length="#StraalTaille" lineColor="black" mx="0.1" my="0.1" name="B_links" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="0" basePoint="1" id="3" length="#StraalTaille" lineColor="black" mx="0.1" my="0.1" name="B_rechts" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="270" basePoint="2" id="4" length="@Vl" lineColor="black" mx="0.1" my="0.1" name="C_links" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="3" id="5" length="@Vl" lineColor="black" mx="0.1" my="0.1" name="C_rechts" showLabel="true" type="endLine" typeLine="hair"/>
+
+            <!-- Tailleboog en Zoomboog -->
+            <arc angle1="270" angle2="360" center="1" color="black" id="6" penStyle="hair" radius="#StraalTaille" type="simple"/>
+            <arc angle1="270" angle2="360" center="1" color="black" id="7" penStyle="hair" radius="#StraalZoom" type="simple"/>
+
+            <!-- MV / MA lijn op 45 graden (schuin van draad) -->
+            <point angle="315" basePoint="1" id="8" length="#StraalTaille" lineColor="black" mx="0.1" my="0.1" name="M_taille" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <point angle="315" basePoint="1" id="9" length="#StraalZoom" lineColor="black" mx="0.1" my="0.1" name="M_zoom" showLabel="true" type="endLine" typeLine="dashLine"/>
+            <line firstPoint="8" id="10" lineColor="black" secondPoint="9" typeLine="dashLine"/>
+
+            <!-- Tailleband volgens reader 3.5, blz. 29 -->
+            <point angle="0" basePoint="1" id="101" length="#StraalZoom + 10" lineColor="black" mx="0.1" my="0.1" name="TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="102" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="101" id="103" length="@TW + #TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="103" id="104" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="TB4" showLabel="true" type="endLine" typeLine="hair"/>
+            <line firstPoint="102" id="105" lineColor="black" secondPoint="104" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="106" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="103" id="107" length="#TB_Breedte" lineColor="black" mx="0.1" my="0.1" name="V2" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="106" id="108" lineColor="black" secondPoint="107" typeLine="dashDotLine"/>
+            <!-- knip MA_TB1 -->
+            <point angle="270" basePoint="101" id="110" length="#TB_Sluiting" lineColor="black" mx="0.1" my="0.1" name="MA_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="110" id="111" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MA_TB1r" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB1 -->
+            <point angle="270" basePoint="101" id="114" length="#TB_Sluiting + @TW / 4" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="114" id="115" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="114" id="116" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="116" id="117" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB1b" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip MV_TB -->
+            <point angle="270" basePoint="101" id="118" length="#TB_Sluiting + @TW / 2" lineColor="black" mx="0.1" my="0.1" name="MV_TB" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="118" id="119" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="MV_TBr" showLabel="true" type="endLine" typeLine="hair"/>
+            <!-- knip ZN_TB2 -->
+            <point angle="270" basePoint="101" id="122" length="#TB_Sluiting + @TW - (@TW / 4)" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="122" id="123" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2a" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="122" id="124" length="#TB_Breedte * 2" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2r" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="180" basePoint="124" id="125" length="0.8" lineColor="black" mx="0.1" my="0.1" name="ZN_TB2b" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="101" id="130" length="#TB_Breedte * 0.5" lineColor="black" mx="0.1" my="0.1" name="Rvd1" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="131" length="#TB_Sluiting + 6" lineColor="black" mx="0.1" my="0.1" name="Rvd2" showLabel="true" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="130" id="132" length="@TW - 4" lineColor="black" mx="0.1" my="0.1" name="Rvd3" showLabel="true" type="endLine" typeLine="none"/>
+            <line firstPoint="131" id="133" lineColor="black" secondPoint="132" typeLine="hair"/>
+        
+            <!-- Hulppunten voor draadrichting, stempel en boorgaten -->
+            <point angle="315" basePoint="8" id="2001" length="6" lineColor="black" mx="0.1" my="0.1" name="H_VP_g" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="315" basePoint="2001" id="2002" length="@Vl - 14" lineColor="black" mx="0.1" my="0.1" name="H_VP_gb" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="300" basePoint="1" id="2003" length="#StraalTaille + 8" lineColor="black" mx="0.1" my="0.1" name="H_VP_s0" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2003" id="2004" length="13" lineColor="black" mx="0.1" my="0.1" name="H_VP_s1" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2004" id="2005" length="13" lineColor="black" mx="0.1" my="0.1" name="H_VP_s2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="315" basePoint="8" id="2006" length="6" lineColor="black" mx="0.1" my="0.1" name="H_AP_g0" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="45" basePoint="2006" id="2007" length="4" lineColor="black" mx="0.1" my="0.1" name="H_AP_g" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="315" basePoint="2007" id="2008" length="@Vl - 14" lineColor="black" mx="0.1" my="0.1" name="H_AP_gb" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="332" basePoint="1" id="2009" length="#StraalTaille + 10" lineColor="black" mx="0.1" my="0.1" name="H_AP_s0" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2009" id="2010" length="12" lineColor="black" mx="0.1" my="0.1" name="H_AP_s1" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2010" id="2011" length="13" lineColor="black" mx="0.1" my="0.1" name="H_AP_s2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="2012" length="1.2" lineColor="black" mx="0.1" my="0.1" name="H_TB_boven" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2012" id="2013" length="#TB_Sluiting + 3" lineColor="black" mx="0.1" my="0.1" name="H_TB_boven2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2012" id="2014" length="@TW - 3" lineColor="black" mx="0.1" my="0.1" name="H_TB_onder" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="101" id="2015" length="1.8" lineColor="black" mx="0.1" my="0.1" name="H_TB_s1" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2015" id="2016" length="@TW / 2 + 5" lineColor="black" mx="0.1" my="0.1" name="H_TB_s2" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="0" basePoint="2016" id="2017" length="4" lineColor="black" mx="0.1" my="0.1" name="H_TB_s3" showLabel="false" type="endLine" typeLine="none"/>
+            <point angle="270" basePoint="2017" id="2018" length="16" lineColor="black" mx="0.1" my="0.1" name="H_TB_s4" showLabel="false" type="endLine" typeLine="none"/>
+        </calculation>
+        <modeling>
+            <point id="3001" idObject="2" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3002" idObject="4" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <arc id="3003" idObject="7" type="modeling"/>
+            <point id="3004" idObject="5" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3005" idObject="3" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <arc id="3006" idObject="6" type="modeling"/>
+            <point id="3007" idObject="2001" type="pin"/>
+            <point id="3008" idObject="2002" type="pin"/>
+            <point id="3009" idObject="2003" type="pin"/>
+            <point id="3010" idObject="2005" type="pin"/>
+            <point id="3012" idObject="8" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3013" idObject="9" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <arc id="3014" idObject="7" type="modeling"/>
+            <point id="3015" idObject="5" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3016" idObject="3" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <arc id="3017" idObject="6" type="modeling"/>
+            <point id="3018" idObject="2007" type="pin"/>
+            <point id="3019" idObject="2008" type="pin"/>
+            <point id="3020" idObject="2009" type="pin"/>
+            <point id="3021" idObject="2011" type="pin"/>
+            <point id="3023" idObject="101" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3024" idObject="102" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3025" idObject="111" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3026" idObject="116" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3027" idObject="119" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3028" idObject="124" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3029" idObject="104" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3030" idObject="103" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3031" idObject="122" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3032" idObject="118" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3033" idObject="114" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3034" idObject="110" mx="0.1" my="0.1" showLabel="false" type="modeling"/>
+            <point id="3035" idObject="2013" type="pin"/>
+            <point id="3036" idObject="2014" type="pin"/>
+            <point id="3037" idObject="2016" type="pin"/>
+            <point id="3038" idObject="2018" type="pin"/>
+        </modeling>
+        <details>
+                <detail forbidFlipping="true" forceFlipping="false" id="3011" inLayout="true" mx="0" my="0" name="Voorpand" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{0efd36e8-b7fa-5a13-ac1f-0fde95086eab}" version="2" width="1">
+                    <data annotation="" fontSize="24" foldPosition="" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" visible="true" width="10" topLeftPin="3009" bottomRightPin="3010"><line alignment="4" bold="true" italic="false" sfIncrement="4" text="school voor Mode"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Klas:"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Halve cirkelrok"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Stofsoort: B"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Patroondeel: VP"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="1 X knippen"/></data>
+                    <patternInfo height="10" mx="0" my="0" rotation="0" visible="false" width="10"/>
+                    <grainline arrows="0" enabled="true" length="10" mx="0" my="0" rotation="90" visible="true" topPin="3007" bottomPin="3008"/>
+                    <nodes>
+                        <node after="2 - #Confectierijp" before="1" idObject="3001" type="NodePoint" />
+                        <node after="5 - 2 * #Confectierijp" before="2 - #Confectierijp" idObject="3002" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="intersectionRight"/>
+                        <node idObject="3003" reverse="0" type="NodeArc"/>
+                        <node after="2 - #Confectierijp" before="5 - 2 * #Confectierijp" idObject="3004" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="intersectionLeft"/>
+                        <node after="1" before="2 - #Confectierijp" idObject="3005" type="NodePoint" />
+                        <node idObject="3006" reverse="1" type="NodeArc"/>
+                    </nodes>
+                    <pins><record>3007</record><record>3008</record><record>3009</record><record>3010</record></pins>
+                </detail>
+                <detail forbidFlipping="true" forceFlipping="false" id="3022" inLayout="true" mx="95" my="0" name="Achterpand" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{4ad78e50-926d-5485-a8cb-2316de43e0fd}" version="2" width="1">
+                    <data annotation="" fontSize="24" foldPosition="" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" visible="true" width="10" topLeftPin="3020" bottomRightPin="3021"><line alignment="4" bold="true" italic="false" sfIncrement="4" text="school voor Mode"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Klas:"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Halve cirkelrok"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Stofsoort: B"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Patroondeel: AP"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="2 X knippen"/></data>
+                    <patternInfo height="10" mx="0" my="0" rotation="0" visible="false" width="10"/>
+                    <grainline arrows="0" enabled="true" length="10" mx="0" my="0" rotation="90" visible="true" topPin="3018" bottomPin="3019"/>
+                    <nodes>
+                        <node after="2" before="1" idObject="3012" type="NodePoint" />
+                        <node after="5 - 2 * #Confectierijp" before="2" idObject="3013" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="intersectionRight"/>
+                        <node idObject="3014" reverse="0" type="NodeArc"/>
+                        <node after="2 - #Confectierijp" before="5 - 2 * #Confectierijp" idObject="3015" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="intersectionLeft"/>
+                        <node after="1" before="2 - #Confectierijp" idObject="3016" type="NodePoint" />
+                        <node idObject="3017" reverse="1" type="NodeArc"/>
+                    </nodes>
+                    <pins><record>3018</record><record>3019</record><record>3020</record><record>3021</record></pins>
+                </detail>
+                <detail forbidFlipping="true" forceFlipping="false" id="3039" inLayout="true" mx="95" my="0" name="Tailleband" seamAllowance="true" seamAllowanceBuiltIn="false" uuid="{1146bcba-5ed8-56fb-bf60-de5999c7608d}" version="2" width="1">
+                    <data annotation="" fontSize="14" foldPosition="" height="10" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="0" rotationWay="" tilt="" visible="true" width="10" topLeftPin="3037" bottomRightPin="3038"><line alignment="4" bold="true" italic="false" sfIncrement="4" text="TB  -  1 X knippen"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Naam: %customer%"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Model: Halve cirkelrok"/><line alignment="4" bold="false" italic="false" sfIncrement="0" text="Maat: E  Stof: B"/></data>
+                    <patternInfo height="10" mx="0" my="0" rotation="0" visible="false" width="10"/>
+                    <grainline arrows="0" enabled="true" length="10" mx="0" my="0" rotation="90" visible="true" topPin="3035" bottomPin="3036"/>
+                    <nodes>
+                        <node after="1" before="1" idObject="3023" type="NodePoint" />
+                        <node after="1" before="1" idObject="3024" type="NodePoint" />
+                        <node after="1" before="1" idObject="3025" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3026" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3027" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3028" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3029" type="NodePoint" />
+                        <node after="1" before="1" idObject="3030" type="NodePoint" />
+                        <node after="1" before="1" idObject="3031" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3032" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3033" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                        <node after="1" before="1" idObject="3034" type="NodePoint" passmark="true" passmarkLine="one" passmarkAngle="straightforward"/>
+                    </nodes>
+                    <pins><record>3035</record><record>3036</record><record>3037</record><record>3038</record></pins>
+                </detail>
+            </details>
+    </draw>
+</pattern>

@@ -1,0 +1,41 @@
+name: Test patroondelen
+on:
+  push:
+    branches: [test-patroondelen]
+    paths: ['ci-test/in/**', '.github/workflows/test-patronen.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  export:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: Valentina-Schoolmethode-Windows
+          run-id: 53287088018
+          github-token: ${{ github.token }}
+          path: app
+      - name: Exporteer patroondelen
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem app -Recurse -Filter valentina.exe | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem app -Recurse | Select-Object -First 50; exit 1 }
+          New-Item -ItemType Directory -Force ci-test/out | Out-Null
+          foreach ($f in Get-ChildItem ci-test/in/*.val) {
+            $n = $f.BaseName
+            $a = @('-b', $n, '-d', (Resolve-Path ci-test/out).Path, '-f', '0', '--exportOnlyDetails', '-m', (Resolve-Path ci-test/in/klant_maten_rok.vit).Path, $f.FullName)
+            $p = Start-Process $exe.FullName -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "ci-test/out/$n.out.log" -RedirectStandardError "ci-test/out/$n.err.log"
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content "ci-test/out/$n.err.log" }
+            "$n exit $($p.ExitCode)" | Tee-Object -Append ci-test/out/exit.txt
+          }
+      - name: Resultaten opslaan
+        shell: bash
+        run: |
+          git config user.name "patroontest"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f ci-test/out
+          git commit -m "Testresultaten patroondelen"
+          git push

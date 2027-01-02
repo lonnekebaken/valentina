@@ -1,0 +1,63 @@
+DEBUG:Log file C:/Users/runneradmin/AppData/Local/Valentina/Valentina\Logs/valentina-pid7244.log was locked.
+DEBUG:Clearing old logs
+DEBUG:Version: "1.1.1.none"
+DEBUG:Build revision: df3af117a
+DEBUG:"Based on Qt 6.10.3 (MSVC 2014, 64 bit)"
+DEBUG:Built on Jan  2 2027 at 13:24:44
+DEBUG:Command-line arguments: QList("D:\\a\\valentina\\valentina\\app\\valentina.exe", "--test", "D:\\a\\valentina\\valentina\\ci-test\\in\\gui.val")
+DEBUG:Process ID: 7244
+DEBUG:Default locale
+DEBUG:=== Screen Information ===
+DEBUG:Screens: 1
+DEBUG:  - "name=\"HyperVMonitor\" manufacturer=\" GmbH\" model=\"HyperVMonitor\" serial=\"\" geometry=QRect(0,0 1024x768) available=QRect(0,0 1024x728) DPR=1 logicalDPI=96 physicalDPI=96.0355 depth=32 refreshRate=64"
+DEBUG:=== CPU Information ===
+DEBUG:Architecture: "x86_64"
+DEBUG:x86 features: "SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, POPCNT, AVX"
+DEBUG:Initialization property browser.
+DEBUG:Initialization groups dock.
+DEBUG:Can't get tag Groups.
+DEBUG:Autosaving each 1 minutes.
+DEBUG:Reading settings.
+DEBUG:Set current name to ""
+DEBUG:Loading new file D:\a\valentina\valentina\ci-test\in\gui.val.
+DEBUG:Loking file
+DEBUG:Pattern file D:\a\valentina\valentina\ci-test\in\gui.val was locked.
+DEBUG:Validation xml file D:/a/valentina/valentina/ci-test/in/klant_maten_rok.vit.
+DEBUG:Validation xml file C:/Users/runneradmin/AppData/Local/Temp/Valentina.IbyMlo.
+DEBUG:Full parsing file
+DEBUG:Clearing container data for full parse. Id counter was 0.
+DEBUG:Id counter resynced to 5202 after full parse reset.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3023 dispatching background label update.
+DEBUG:VToolSeamAllowance::RefreshGeometry: id=3023 synchronous part done.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3055 dispatching background label update.
+DEBUG:VToolSeamAllowance::RefreshGeometry: id=3055 synchronous part done.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3072 dispatching background label update.
+DEBUG:VToolSeamAllowance::RefreshGeometry: id=3072 synchronous part done.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3023 dispatching background label update.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3055 dispatching background label update.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3072 dispatching background label update.
+DEBUG:Setting current data
+DEBUG:Current PP name Rechte_Basisrok
+DEBUG:PP count 1
+DEBUG:Resoring data from tool with id 3072
+DEBUG:Data successfully updated.
+DEBUG:Set current name to "D:\a\valentina\valentina\ci-test\in\gui.val"
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3023 dispatching background label update.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3055 dispatching background label update.
+DEBUG:VToolSeamAllowance::UpdateDetailLabel: id=3072 dispatching background label update.
+DEBUG:File loaded.
+DEBUG:Show details scene
+DEBUG:Show draw scene
+DEBUG:Show details scene
+DEBUG:Show draw scene
+DEBUG:Show draw scene
+DEBUG:Canceling tool.
+DEBUG:Dialog closed.
+DEBUG:Destroying VAbstractPattern: releasing block mapper 1 blocks.
+DEBUG:VToolSeamAllowance::~VToolSeamAllowance: id=3023 destroying.
+DEBUG:VToolSeamAllowance::~VToolSeamAllowance: id=3023 destroyed.
+DEBUG:VToolSeamAllowance::~VToolSeamAllowance: id=3055 destroying.
+DEBUG:VToolSeamAllowance::~VToolSeamAllowance: id=3055 destroyed.
+DEBUG:VToolSeamAllowance::~VToolSeamAllowance: id=3072 destroying.
+DEBUG:VToolSeamAllowance::~VToolSeamAllowance: id=3072 destroyed.
+DEBUG:Application closing.

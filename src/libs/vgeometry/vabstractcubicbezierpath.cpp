@@ -200,7 +200,7 @@ auto VAbstractCubicBezierPath::CutSplinePath(qreal length, qint32 &p1, qint32 &p
             ? throw VException(errorMsg)
             : qWarning() << VAbstractApplication::warningMessageSignature + errorMsg;
     }
-    else if (length > fullLength)
+    else if (length > fullLength + 0.01) // ignore rounding noise of the unit conversion
     {
         QString errorMsg;
         if (not pointName.isEmpty())

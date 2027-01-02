@@ -27,6 +27,7 @@
  *************************************************************************/
 
 #include "vtoolcurveintersectaxis.h"
+#include "../../../toolcurve/vtoolparallelcurve.h"
 
 #include <climits>
 #include <QLineF>
@@ -931,4 +932,16 @@ void VToolCurveIntersectAxis::SetDetailsMode(bool mode)
 {
     m_segment1Label->ShowExplicitly(mode);
     m_segment2Label->ShowExplicitly(mode);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolCurveIntersectAxis::AddExtraActions(QMenu &menu)
+{
+    VToolParallelCurve::AddCurveActions({curveId}, menu);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto VToolCurveIntersectAxis::HandleExtraAction(const QAction *action) -> bool
+{
+    return VToolParallelCurve::HandleCurveAction(action);
 }

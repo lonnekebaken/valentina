@@ -32,6 +32,7 @@
 #include "../../vabstracttool.h"
 #include "../toolpoint/toolsinglepoint/toolcut/vtoolcutsplinepath.h"
 #include "../toolpoint/toolsinglepoint/toollinepoint/vtoolcurveintersectaxis.h"
+#include "../toolpoint/toolsinglepoint/vtoolpointofintersectioncurves.h"
 #include "../../../visualization/path/vistoolparallelcurve.h"
 #include "../ifc/xml/vpatternblockmapper.h"
 #include "../ifc/xml/vpatternconverter.h"
@@ -58,7 +59,21 @@ namespace
 const QString attrExtendStart = QStringLiteral("extendStart");
 const QString attrExtendEnd = QStringLiteral("extendEnd");
 const QString attrExtendCurved = QStringLiteral("extendCurved");
-const QString crossActionPrefix = QStringLiteral("crossLine");
+const QString actionLineCrossing = QStringLiteral("parallelCurveLineCrossing");
+const QString actionCurveCrossing = QStringLiteral("parallelCurveCurveCrossing");
+const QString actionOptions = QStringLiteral("parallelCurveOptions");
+
+auto ParallelCurveTool(quint32 id) -> VToolParallelCurve *
+{
+    try
+    {
+        return qobject_cast<VToolParallelCurve *>(VAbstractPattern::getTool(id));
+    }
+    catch (const VExceptionBadId &)
+    {
+        return nullptr;
+    }
+}
 } // namespace
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -421,7 +436,28 @@ auto VToolParallelCurve::LatestBlockData() const -> const VContainer *
 //---------------------------------------------------------------------------------------------------------------------
 void VToolParallelCurve::AddExtraActions(QMenu &menu)
 {
-    QMenu *crossMenu = menu.addMenu(QStringLiteral("Punt op kruising met lijn"));
+    AddCrossActions(menu);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolParallelCurve::AddCurveActions(const QVector<quint32> &curveIds, QMenu &menu)
+{
+    for (const quint32 id : curveIds)
+    {
+        if (VToolParallelCurve *tool = ParallelCurveTool(id))
+        {
+            QMenu *curveMenu = menu.addMenu(QStringLiteral("Parallelle curve"));
+            QAction *options = curveMenu->addAction(QStringLiteral("Verlengen of aanpassen"));
+            options->setData(QStringList{actionOptions, QString::number(id)});
+            tool->AddCrossActions(*curveMenu);
+        }
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolParallelCurve::AddCrossActions(QMenu &menu)
+{
+    QMenu *crossMenu = menu.addMenu(QStringLiteral("Punt op kruising met"));
 
     const VContainer *latest = LatestBlockData();
     const QSharedPointer<VSplinePath> path = VAbstractTool::data.GeometricObject<VSplinePath>(m_id);
@@ -463,8 +499,10 @@ void VToolParallelCurve::AddExtraActions(QMenu &menu)
                 if (segment.intersects(part, &crossing) == QLineF::BoundedIntersection
                     && !Near(crossing, segment.p1()) && !Near(crossing, segment.p2()))
                 {
-                    QAction *action = crossMenu->addAction(p1->name() + QStringLiteral(" - ") + p2->name());
-                    action->setData(QStringList{crossActionPrefix, QString::number(p1Id), QString::number(p2Id)});
+                    QAction *action = crossMenu->addAction(QStringLiteral("Lijn ") + p1->name()
+                                                           + QStringLiteral(" - ") + p2->name());
+                    action->setData(QStringList{actionLineCrossing, QString::number(m_id), QString::number(p1Id),
+                                                QString::number(p2Id)});
                     break;
                 }
             }
@@ -475,24 +513,108 @@ void VToolParallelCurve::AddExtraActions(QMenu &menu)
         }
     }
 
+    // Only whole curves: the pieces made by a point on a curve cross at the same place
+    const auto *objects = latest->CalculationGObjects();
+    QMap<QString, quint32> curves;
+    for (const auto &[id, object] : *objects)
+    {
+        const GOType type = object->getType();
+        const bool isCurve = type == GOType::Arc || type == GOType::EllipticalArc || type == GOType::Spline
+                             || type == GOType::SplinePath || type == GOType::CubicBezier
+                             || type == GOType::CubicBezierPath;
+        if (!isCurve || id == m_id || id == OriginCurveId() || object->getIdTool() != id)
+        {
+            continue;
+        }
+
+        const QSharedPointer<VAbstractCurve> curve = latest->GeometricObject<VAbstractCurve>(id);
+        QPointF crossing;
+        if (VToolPointOfIntersectionCurves::FindPoint(points, curve->GetPoints(), VCrossCurvesPoint::HighestPoint,
+                                                      HCrossCurvesPoint::LeftmostPoint, &crossing))
+        {
+            curves.insert(curve->ObjectName(), id);
+        }
+    }
+
+    for (auto curve = curves.cbegin(); curve != curves.cend(); ++curve)
+    {
+        QAction *action = crossMenu->addAction(QStringLiteral("Curve ") + curve.key());
+        action->setData(QStringList{actionCurveCrossing, QString::number(m_id), QString::number(curve.value())});
+    }
+
     crossMenu->setEnabled(!crossMenu->isEmpty());
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 auto VToolParallelCurve::HandleExtraAction(const QAction *action) -> bool
 {
+    return HandleCurveAction(action);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto VToolParallelCurve::HandleCurveAction(const QAction *action) -> bool
+{
     const QStringList values = action->data().toStringList();
-    if (values.size() != 3 || values.constFirst() != crossActionPrefix)
+    if (values.size() < 2)
     {
         return false;
     }
 
-    CreateCrossingPoint(values.at(1).toUInt(), values.at(2).toUInt());
+    const QString &kind = values.constFirst();
+    if (kind != actionOptions && kind != actionLineCrossing && kind != actionCurveCrossing)
+    {
+        return false;
+    }
+
+    if (VToolParallelCurve *tool = ParallelCurveTool(values.at(1).toUInt()))
+    {
+        if (kind == actionOptions)
+        {
+            tool->ShowOptionsDialog<DialogParallelCurve>();
+        }
+        else if (kind == actionLineCrossing)
+        {
+            tool->CreateLineCrossing(values.at(2).toUInt(), values.at(3).toUInt());
+        }
+        else
+        {
+            tool->CreateCurveCrossing(values.at(2).toUInt());
+        }
+    }
     return true;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-void VToolParallelCurve::CreateCrossingPoint(quint32 p1Id, quint32 p2Id)
+void VToolParallelCurve::CreateCurveCrossing(quint32 curveId)
+{
+    auto *graphicsScene = qobject_cast<VMainGraphicsScene *>(scene());
+    SCASSERT(graphicsScene != nullptr)
+
+    VContainer container = *LatestBlockData();
+
+    VToolPointOfIntersectionCurvesInitData initData;
+    initData.firstCurveId = m_id;
+    initData.secondCurveId = curveId;
+    initData.name = doc->GenerateLabel(LabelType::NewLabel);
+    initData.scene = graphicsScene;
+    initData.doc = doc;
+    initData.data = &container;
+    initData.parse = Document::FullParse;
+    initData.typeCreation = Source::FromGui;
+    initData.curve1Name1 = GenerateDefSubCurveName(&container, m_id, QStringLiteral("__1ls"),
+                                                   QStringLiteral("L1SubCurve"), initData.name);
+    initData.curve1Name2 = GenerateDefSubCurveName(&container, m_id, QStringLiteral("__1rs"),
+                                                   QStringLiteral("R1SubCurve"), initData.name);
+    initData.curve2Name1 = GenerateDefSubCurveName(&container, curveId, QStringLiteral("__2ls"),
+                                                   QStringLiteral("L2SubCurve"), initData.name);
+    initData.curve2Name2 = GenerateDefSubCurveName(&container, curveId, QStringLiteral("__2rs"),
+                                                   QStringLiteral("R2SubCurve"), initData.name);
+
+    VToolPointOfIntersectionCurves::Create(initData);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolParallelCurve::CreateLineCrossing(quint32 p1Id, quint32 p2Id)
 {
     auto *graphicsScene = qobject_cast<VMainGraphicsScene *>(scene());
     SCASSERT(graphicsScene != nullptr)

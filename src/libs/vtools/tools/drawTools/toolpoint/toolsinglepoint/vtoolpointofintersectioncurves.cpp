@@ -27,6 +27,7 @@
  *************************************************************************/
 
 #include "vtoolpointofintersectioncurves.h"
+#include "../../toolcurve/vtoolparallelcurve.h"
 
 #include <QLineF>
 #include <QSharedPointer>
@@ -1531,4 +1532,16 @@ void VToolPointOfIntersectionCurves::Curve2Segment1LabelPositionChanged(const QP
 void VToolPointOfIntersectionCurves::Curve2Segment2LabelPositionChanged(const QPointF &pos)
 {
     VAbstractApplication::VApp()->getUndoStack()->push(new MoveSegmentLabel(doc, pos, m_id, SegmentLabel::Segment4));
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolPointOfIntersectionCurves::AddExtraActions(QMenu &menu)
+{
+    VToolParallelCurve::AddCurveActions({firstCurveId, secondCurveId}, menu);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto VToolPointOfIntersectionCurves::HandleExtraAction(const QAction *action) -> bool
+{
+    return VToolParallelCurve::HandleCurveAction(action);
 }

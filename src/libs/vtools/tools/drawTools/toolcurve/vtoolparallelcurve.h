@@ -68,6 +68,13 @@ public:
 
     void ShowVisualization(bool show) override;
 
+    /**
+     * @brief AddCurveActions adds the actions of parallel curves to the menu of a point that lies on them. The curve
+     * pieces of such a point cover the parallel curve, so without this its own menu would be out of reach.
+     */
+    static void AddCurveActions(const QVector<quint32> &curveIds, QMenu &menu);
+    static auto HandleCurveAction(const QAction *action) -> bool;
+
 protected slots:
     void ShowContextMenu(QGraphicsSceneContextMenuEvent *event, quint32 id = NULL_ID) override;
 
@@ -89,7 +96,9 @@ private:
     bool m_extendCurved{false};
 
     static void CreateEndPoints(quint32 curveId, VMainGraphicsScene *scene, VAbstractPattern *doc, VContainer *data);
-    void CreateCrossingPoint(quint32 p1Id, quint32 p2Id);
+    void AddCrossActions(QMenu &menu);
+    void CreateLineCrossing(quint32 p1Id, quint32 p2Id);
+    void CreateCurveCrossing(quint32 curveId);
     auto LatestBlockData() const -> const VContainer *;
 
     explicit VToolParallelCurve(const VToolParallelCurveInitData &initData, QGraphicsItem *parent = nullptr);

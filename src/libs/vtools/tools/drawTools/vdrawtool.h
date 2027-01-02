@@ -120,6 +120,9 @@ protected:
 
     template <class T> static void InitDrawToolConnections(VMainGraphicsScene *scene, T *tool);
 
+    template<class Dialog>
+    void ShowOptionsDialog();
+
     /** @brief AddExtraActions lets a tool add its own entries to the context menu. */
     virtual void AddExtraActions(QMenu &menu) { Q_UNUSED(menu) }
     /** @brief HandleExtraAction returns true if the selected entry was one of the tool's own. */
@@ -152,9 +155,6 @@ private:
 
     template<class Dialog>
     void HandleMenuSelection(QAction const *selectedAction, const MenuActions &actions, quint32 itemId);
-
-    template<class Dialog>
-    void ShowOptionsDialog();
 
     void HandleRemoveAction();
     void HandleAddToGroup(QAction const *selectedAction, quint32 itemId);

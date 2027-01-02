@@ -394,7 +394,7 @@ auto VAbstractCubicBezier::CutSpline(qreal length, QPointF &spl1p2, QPointF &spl
             ? throw VException(errorMsg)
             : qWarning() << VAbstractApplication::warningMessageSignature + errorMsg;
     }
-    else if (length > fullLength)
+    else if (length > fullLength + 0.01) // ignore rounding noise of the unit conversion
     {
         QString errorMsg;
         if (not pointName.isEmpty())

@@ -27,6 +27,7 @@
  *************************************************************************/
 
 #include "vtoolcutsplinepath.h"
+#include "../../../toolcurve/vtoolparallelcurve.h"
 
 #include <QPointF>
 #include <QSharedPointer>
@@ -491,4 +492,16 @@ auto VToolCutSplinePath::MakeToolTip() const -> QString
 void VToolCutSplinePath::ApplyToolOptions(const QDomElement &oldDomElement, const QDomElement &newDomElement)
 {
     ProcessToolCutOptions(oldDomElement, newDomElement, GatherToolChanges());
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolCutSplinePath::AddExtraActions(QMenu &menu)
+{
+    VToolParallelCurve::AddCurveActions({baseCurveId}, menu);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto VToolCutSplinePath::HandleExtraAction(const QAction *action) -> bool
+{
+    return VToolParallelCurve::HandleCurveAction(action);
 }

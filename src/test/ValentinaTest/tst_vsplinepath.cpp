@@ -200,3 +200,34 @@ void TST_VSplinePath::TestFlip()
     QCOMPARE(splPath.GetLength(), res.GetLength());
     QCOMPARE(splPath.CountPoints(), res.CountPoints());
 }
+
+//---------------------------------------------------------------------------------------------------------------------
+void TST_VSplinePath::TestExtended()
+{
+    // A quarter circle with radius 1000, made of two halves so the result is a path
+    const qreal r = 1000;
+    const VSpline quarter(VPointF(r, 0), QPointF(r, r * 0.5522847), QPointF(r * 0.5522847, r), VPointF(0, r));
+    VSpline left;
+    VSpline right;
+    quarter.CutSplineAtParam(0.5, left, right, QStringLiteral("X"));
+    const VSplinePath path(QVector<VSpline>{left, right});
+
+    const qreal length = 300;
+
+    // Straight: both ends get longer by exactly the asked length, along the tangent
+    const VSplinePath straight = path.Extended(length, length, false);
+    QVERIFY(qAbs(straight.GetLength() - path.GetLength() - 2 * length) < 1);
+    const QPointF straightEnd = straight.GetPoints().constLast();
+    QVERIFY(QLineF(straightEnd, QPointF(-length, r)).length() < 2);
+    const QPointF straightStart = straight.GetPoints().constFirst();
+    QVERIFY(QLineF(straightStart, QPointF(r, -length)).length() < 2);
+
+    // Curved: the extensions stay on the same circle
+    const VSplinePath curved = path.Extended(length, length, true);
+    QVERIFY(qAbs(curved.GetLength() - path.GetLength() - 2 * length) < 1);
+    const QVector<QPointF> points = curved.GetPoints();
+    for (const auto &point : points)
+    {
+        QVERIFY(qAbs(std::hypot(point.x(), point.y()) - r) < 5);
+    }
+}

@@ -3302,6 +3302,9 @@ void VPattern::ParseToolParallelCurve(VMainGraphicsScene *scene, QDomElement &do
         initData.approximationScale = GetParametrDouble(domElement, AttrAScale, QChar('0'));
         initData.aliasSuffix = GetParametrEmptyString(domElement, AttrAlias);
         initData.name = GetParametrEmptyString(domElement, AttrName);
+        initData.extendStart = GetParametrDouble(domElement, QStringLiteral("extendStart"), QChar('0'));
+        initData.extendEnd = GetParametrDouble(domElement, QStringLiteral("extendEnd"), QChar('0'));
+        initData.extendCurved = GetParametrBool(domElement, QStringLiteral("extendCurved"), QStringLiteral("false"));
 
         // We no longer need to handle suffix attribute here. The code can be removed.
         Q_STATIC_ASSERT(VPatternConverter::PatternMinVer < FormatVersion(1, 1, 1));

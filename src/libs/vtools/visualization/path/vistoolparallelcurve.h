@@ -43,6 +43,7 @@ public:
 
     void SetCurveId(quint32 newCurveId);
     void SetOffsetWidth(const QString &expression);
+    void SetExtension(qreal start, qreal end, bool curved);
 
     auto type() const -> int override { return Type; }
     enum
@@ -57,6 +58,9 @@ private:
 
     qreal m_width{std::numeric_limits<qreal>::infinity()};
     quint32 m_curveId{NULL_ID};
+    qreal m_extendStart{0};
+    qreal m_extendEnd{0};
+    bool m_extendCurved{false};
 };
 
 //---------------------------------------------------------------------------------------------------------------------

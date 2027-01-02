@@ -120,6 +120,15 @@ protected:
 
     template <class T> static void InitDrawToolConnections(VMainGraphicsScene *scene, T *tool);
 
+    /** @brief AddExtraActions lets a tool add its own entries to the context menu. */
+    virtual void AddExtraActions(QMenu &menu) { Q_UNUSED(menu) }
+    /** @brief HandleExtraAction returns true if the selected entry was one of the tool's own. */
+    virtual auto HandleExtraAction(const QAction *action) -> bool
+    {
+        Q_UNUSED(action)
+        return false;
+    }
+
 private:
     Q_DISABLE_COPY_MOVE(VDrawTool) // NOLINT
 
@@ -194,10 +203,12 @@ void VDrawTool::ContextMenu(QGraphicsSceneContextMenuEvent *event, quint32 itemI
     QAction *actionRestoreLabelPosition = CreateRestoreLabelAction(menu, itemType);
     QAction *actionRemove = CreateRemoveAction(menu);
 
+    AddExtraActions(menu);
+
     // Execute menu and handle selection
     QAction const *selectedAction = menu.exec(event->screenPos());
 
-    if (selectedAction == nullptr)
+    if (selectedAction == nullptr || HandleExtraAction(selectedAction))
     {
         return;
     }

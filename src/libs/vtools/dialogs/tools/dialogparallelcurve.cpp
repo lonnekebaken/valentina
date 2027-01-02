@@ -76,6 +76,24 @@ DialogParallelCurve::DialogParallelCurve(const VContainer *data, VAbstractPatter
 
     ui->doubleSpinBoxApproximationScale->setMaximum(maxCurveApproximationScale);
 
+    const QString lengthSuffix = ' '_L1 + UnitsToStr(VAbstractValApplication::VApp()->patternUnits(), true);
+    ui->doubleSpinBoxExtendStart->setSuffix(lengthSuffix);
+    ui->doubleSpinBoxExtendEnd->setSuffix(lengthSuffix);
+    // End points are created only together with a new curve
+    ui->checkBoxEndPoints->setVisible(toolId == NULL_ID);
+
+    auto PreviewExtension = [this]() -> void
+    {
+        if (auto *path = qobject_cast<VisToolParallelCurve *>(vis))
+        {
+            path->SetExtension(GetExtendStart(), GetExtendEnd(), IsExtendCurved());
+            path->RefreshGeometry();
+        }
+    };
+    connect(ui->doubleSpinBoxExtendStart, &QDoubleSpinBox::valueChanged, this, PreviewExtension);
+    connect(ui->doubleSpinBoxExtendEnd, &QDoubleSpinBox::valueChanged, this, PreviewExtension);
+    connect(ui->comboBoxExtendMode, &QComboBox::currentIndexChanged, this, PreviewExtension);
+
     connect(ui->toolButtonExprWidth, &QPushButton::clicked, this, &DialogParallelCurve::FXWidth);
 
     connect(ui->plainTextEditWidth,
@@ -145,6 +163,38 @@ void DialogParallelCurve::SetFormulaWidth(const QString &value)
     }
 
     MoveCursorToEnd(ui->plainTextEditWidth);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto DialogParallelCurve::GetExtendStart() const -> qreal
+{
+    return ui->doubleSpinBoxExtendStart->value();
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto DialogParallelCurve::GetExtendEnd() const -> qreal
+{
+    return ui->doubleSpinBoxExtendEnd->value();
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto DialogParallelCurve::IsExtendCurved() const -> bool
+{
+    return ui->comboBoxExtendMode->currentIndex() == 1;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void DialogParallelCurve::SetExtension(qreal start, qreal end, bool curved)
+{
+    ui->doubleSpinBoxExtendStart->setValue(start);
+    ui->doubleSpinBoxExtendEnd->setValue(end);
+    ui->comboBoxExtendMode->setCurrentIndex(curved ? 1 : 0);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto DialogParallelCurve::IsCreateEndPoints() const -> bool
+{
+    return ui->checkBoxEndPoints->isChecked();
 }
 
 //---------------------------------------------------------------------------------------------------------------------

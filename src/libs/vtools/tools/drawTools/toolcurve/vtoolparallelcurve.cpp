@@ -27,15 +27,23 @@
  *************************************************************************/
 #include "vtoolparallelcurve.h"
 
+#include "../../../dialogs/dialogtoolbox.h"
 #include "../../../dialogs/tools/dialogparallelcurve.h"
+#include "../../vabstracttool.h"
+#include "../toolpoint/toolsinglepoint/toolcut/vtoolcutsplinepath.h"
+#include "../toolpoint/toolsinglepoint/toollinepoint/vtoolcurveintersectaxis.h"
 #include "../../../visualization/path/vistoolparallelcurve.h"
 #include "../ifc/xml/vpatternblockmapper.h"
 #include "../ifc/xml/vpatternconverter.h"
 #include "../ifc/xml/vpatterngraph.h"
+#include "../ifc/xml/vtoolrecord.h"
 #include "../vgeometry/vabstractcurve.h"
 #include "../vgeometry/vsplinepath.h"
+#include "../vpatterndb/variables/vlinelength.h"
 #include "../vpatterndb/vformula.h"
 #include "ifcdef.h"
+
+#include <QMenu>
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 4, 0)
 #include "../vmisc/compatibility.h"
@@ -44,6 +52,14 @@
 using namespace Qt::Literals::StringLiterals;
 
 const QString VToolParallelCurve::ToolType = QStringLiteral("parallelCurve");
+
+namespace
+{
+const QString attrExtendStart = QStringLiteral("extendStart");
+const QString attrExtendEnd = QStringLiteral("extendEnd");
+const QString attrExtendCurved = QStringLiteral("extendCurved");
+const QString crossActionPrefix = QStringLiteral("crossLine");
+} // namespace
 
 //---------------------------------------------------------------------------------------------------------------------
 void VToolParallelCurve::SetDialog()
@@ -55,6 +71,7 @@ void VToolParallelCurve::SetDialog()
     dialogTool->CheckDependencyTreeComplete();
     dialogTool->SetOriginCurveId(OriginCurveId());
     dialogTool->SetFormulaWidth(m_formulaWidth);
+    dialogTool->SetExtension(m_extendStart, m_extendEnd, m_extendCurved);
     dialogTool->SetPenStyle(splPath->GetPenStyle());
     dialogTool->SetColor(splPath->GetColor());
     dialogTool->SetApproximationScale(splPath->GetApproximationScale());
@@ -76,6 +93,9 @@ auto VToolParallelCurve::Create(const QPointer<DialogTool> &dialog,
     VToolParallelCurveInitData initData;
     initData.originCurveId = dialogTool->GetOriginCurveId();
     initData.formulaWidth = dialogTool->GetFormulaWidth();
+    initData.extendStart = dialogTool->GetExtendStart();
+    initData.extendEnd = dialogTool->GetExtendEnd();
+    initData.extendCurved = dialogTool->IsExtendCurved();
     initData.name = dialogTool->GetName();
     initData.color = dialogTool->GetColor();
     initData.penStyle = dialogTool->GetPenStyle();
@@ -88,10 +108,17 @@ auto VToolParallelCurve::Create(const QPointer<DialogTool> &dialog,
     initData.notes = dialogTool->GetNotes();
     initData.aliasSuffix = dialogTool->GetAliasSuffix();
 
+    const bool endPoints = dialogTool->IsCreateEndPoints();
+
     VToolParallelCurve *curve = Create(initData);
     if (curve != nullptr)
     {
         curve->m_dialog = dialog;
+
+        if (endPoints)
+        {
+            CreateEndPoints(initData.id, scene, doc, data);
+        }
     }
     return curve;
 }
@@ -105,6 +132,14 @@ auto VToolParallelCurve::Create(VToolParallelCurveInitData &initData) -> VToolPa
     const QSharedPointer<VAbstractCurve> curve = initData.data->GeometricObject<VAbstractCurve>(initData.originCurveId);
 
     VSplinePath splPath = curve->Offset(calcWidth, initData.name);
+    if (initData.extendStart > 0 || initData.extendEnd > 0)
+    {
+        const Unit unit = *initData.data->GetPatternUnit();
+        splPath = splPath.Extended(ToPixel(initData.extendStart, unit), ToPixel(initData.extendEnd, unit),
+                                   initData.extendCurved);
+        splPath.SetNameSuffix(initData.name);
+        splPath.SetMainNameForHistory(initData.name);
+    }
     splPath.SetColor(initData.color);
     splPath.SetPenStyle(initData.penStyle);
     splPath.SetApproximationScale(initData.approximationScale);
@@ -200,6 +235,13 @@ void VToolParallelCurve::SaveDialog(QDomElement &domElement)
 
     doc->SetAttribute(domElement, AttrCurve, dialogTool->GetOriginCurveId());
     doc->SetAttribute(domElement, AttrWidth, dialogTool->GetFormulaWidth());
+    // Written only when used, so that other patterns stay readable for the original Valentina
+    doc->SetAttributeOrRemoveIf<qreal>(domElement, attrExtendStart, dialogTool->GetExtendStart(),
+                                      [](qreal value) noexcept { return value <= 0; });
+    doc->SetAttributeOrRemoveIf<qreal>(domElement, attrExtendEnd, dialogTool->GetExtendEnd(),
+                                      [](qreal value) noexcept { return value <= 0; });
+    doc->SetAttributeOrRemoveIf<bool>(domElement, attrExtendCurved, dialogTool->IsExtendCurved(),
+                                      [](bool value) noexcept { return !value; });
     doc->SetAttribute(domElement, AttrName, dialogTool->GetName());
     doc->SetAttribute(domElement, AttrColor, dialogTool->GetColor());
     doc->SetAttribute(domElement, AttrPenStyle, dialogTool->GetPenStyle());
@@ -228,6 +270,13 @@ void VToolParallelCurve::SaveOptions(QDomElement &tag, QSharedPointer<VGObject> 
 
     doc->SetAttribute(tag, AttrType, ToolType);
     doc->SetAttribute(tag, AttrWidth, m_formulaWidth);
+    // Written only when used, so that other patterns stay readable for the original Valentina
+    doc->SetAttributeOrRemoveIf<qreal>(tag, attrExtendStart, m_extendStart,
+                                      [](qreal value) noexcept { return value <= 0; });
+    doc->SetAttributeOrRemoveIf<qreal>(tag, attrExtendEnd, m_extendEnd,
+                                      [](qreal value) noexcept { return value <= 0; });
+    doc->SetAttributeOrRemoveIf<bool>(tag, attrExtendCurved, m_extendCurved,
+                                      [](bool value) noexcept { return !value; });
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -244,6 +293,7 @@ void VToolParallelCurve::SetVisualization()
 
         visual->SetCurveId(OriginCurveId());
         visual->SetOffsetWidth(trVars->FormulaToUser(m_formulaWidth, osSeparator));
+        visual->SetExtension(m_extendStart, m_extendEnd, m_extendCurved);
         visual->SetLineStyle(LineStyleToPenStyle(curve->GetPenStyle()));
         visual->SetApproximationScale(curve->GetApproximationScale());
         visual->SetMode(Mode::Show);
@@ -257,6 +307,9 @@ void VToolParallelCurve::ReadToolAttributes(const QDomElement &domElement)
     VToolAbstractOffsetCurve::ReadToolAttributes(domElement);
 
     m_formulaWidth = VDomDocument::GetParametrString(domElement, AttrWidth, QChar('0'));
+    m_extendStart = VDomDocument::GetParametrDouble(domElement, attrExtendStart, QChar('0'));
+    m_extendEnd = VDomDocument::GetParametrDouble(domElement, attrExtendEnd, QChar('0'));
+    m_extendCurved = VDomDocument::GetParametrBool(domElement, attrExtendCurved, QStringLiteral("false"));
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -274,7 +327,10 @@ VToolParallelCurve::VToolParallelCurve(const VToolParallelCurveInitData &initDat
                              initData.name,
                              initData.notes,
                              parent),
-    m_formulaWidth(initData.formulaWidth)
+    m_formulaWidth(initData.formulaWidth),
+    m_extendStart(initData.extendStart),
+    m_extendEnd(initData.extendEnd),
+    m_extendCurved(initData.extendCurved)
 {
     SetSceneType(SceneObject::SplinePath);
 
@@ -294,4 +350,173 @@ auto VToolParallelCurve::GatherToolChanges() const -> VToolAbstractOffsetCurve::
             .newName = dialogTool->GetName(),
             .oldAliasSuffix = GetAliasSuffix(),
             .newAliasSuffix = dialogTool->GetAliasSuffix()};
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolParallelCurve::CreateEndPoints(quint32 curveId,
+                                         VMainGraphicsScene *scene,
+                                         VAbstractPattern *doc,
+                                         VContainer *data)
+{
+    const QStringList positions{QStringLiteral("0"), currentLength};
+    for (const auto &position : positions)
+    {
+        VToolCutInitData initData;
+        initData.formula = position;
+        initData.baseCurveId = curveId;
+        initData.name = doc->GenerateLabel(LabelType::NewLabel);
+        initData.scene = scene;
+        initData.doc = doc;
+        initData.data = data;
+        initData.parse = Document::FullParse;
+        initData.typeCreation = Source::FromGui;
+        initData.name1 = GenerateDefSubCurveName(data, curveId, QStringLiteral("__ls"), QStringLiteral("LSubCurve"),
+                                                 initData.name);
+        initData.name2 = GenerateDefSubCurveName(data, curveId, QStringLiteral("__rs"), QStringLiteral("RSubCurve"),
+                                                 initData.name);
+
+        VToolCutSplinePath::Create(initData);
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+// Variables of the newest tool of this pattern block: they include everything that was drawn so far.
+auto VToolParallelCurve::LatestBlockData() const -> const VContainer *
+{
+    const QVector<VToolRecord> *history = doc->getHistory();
+
+    int block = -1;
+    for (const auto &record : *history)
+    {
+        if (record.GetId() == m_id)
+        {
+            block = record.GetPatternBlockIndex();
+            break;
+        }
+    }
+
+    for (auto i = history->size() - 1; i >= 0; --i)
+    {
+        if (history->at(i).GetPatternBlockIndex() != block)
+        {
+            continue;
+        }
+
+        try
+        {
+            if (auto *tool = qobject_cast<VAbstractTool *>(VAbstractPattern::getTool(history->at(i).GetId())))
+            {
+                return tool->getData();
+            }
+        }
+        catch (const VExceptionBadId &)
+        {
+            continue;
+        }
+    }
+
+    return getData();
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolParallelCurve::AddExtraActions(QMenu &menu)
+{
+    QMenu *crossMenu = menu.addMenu(QStringLiteral("Punt op kruising met lijn"));
+
+    const VContainer *latest = LatestBlockData();
+    const QSharedPointer<VSplinePath> path = VAbstractTool::data.GeometricObject<VSplinePath>(m_id);
+    const QVector<QPointF> points = path->GetPoints();
+    if (points.size() < 2)
+    {
+        crossMenu->setEnabled(false);
+        return;
+    }
+
+    const qreal tolerance = ToPixel(1, Unit::Mm);
+    const auto Near = [tolerance](const QPointF &a, const QPointF &b) -> bool
+    { return QLineF(a, b).length() < tolerance; };
+
+    QSet<QPair<quint32, quint32>> seen;
+    const QMap<QString, QSharedPointer<VLengthLine>> lines = latest->DataLengthLines();
+    for (auto line = lines.cbegin(); line != lines.cend(); ++line)
+    {
+        const quint32 p1Id = line.value()->GetP1Id();
+        const quint32 p2Id = line.value()->GetP2Id();
+        const auto key = qMakePair(qMin(p1Id, p2Id), qMax(p1Id, p2Id));
+        if (seen.contains(key))
+        {
+            continue;
+        }
+        seen.insert(key);
+
+        try
+        {
+            const QSharedPointer<VPointF> p1 = latest->GeometricObject<VPointF>(p1Id);
+            const QSharedPointer<VPointF> p2 = latest->GeometricObject<VPointF>(p2Id);
+            const QLineF segment(static_cast<QPointF>(*p1), static_cast<QPointF>(*p2));
+
+            for (int i = 1; i < points.size(); ++i)
+            {
+                QPointF crossing;
+                const QLineF part(points.at(i - 1), points.at(i));
+                // Lines that only touch with one of their own end points are attached already
+                if (segment.intersects(part, &crossing) == QLineF::BoundedIntersection
+                    && !Near(crossing, segment.p1()) && !Near(crossing, segment.p2()))
+                {
+                    QAction *action = crossMenu->addAction(p1->name() + QStringLiteral(" - ") + p2->name());
+                    action->setData(QStringList{crossActionPrefix, QString::number(p1Id), QString::number(p2Id)});
+                    break;
+                }
+            }
+        }
+        catch (const VExceptionBadId &)
+        {
+            continue;
+        }
+    }
+
+    crossMenu->setEnabled(!crossMenu->isEmpty());
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+auto VToolParallelCurve::HandleExtraAction(const QAction *action) -> bool
+{
+    const QStringList values = action->data().toStringList();
+    if (values.size() != 3 || values.constFirst() != crossActionPrefix)
+    {
+        return false;
+    }
+
+    CreateCrossingPoint(values.at(1).toUInt(), values.at(2).toUInt());
+    return true;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VToolParallelCurve::CreateCrossingPoint(quint32 p1Id, quint32 p2Id)
+{
+    auto *graphicsScene = qobject_cast<VMainGraphicsScene *>(scene());
+    SCASSERT(graphicsScene != nullptr)
+
+    VContainer container = *LatestBlockData();
+    const QSharedPointer<VPointF> p1 = container.GeometricObject<VPointF>(p1Id);
+    const QSharedPointer<VPointF> p2 = container.GeometricObject<VPointF>(p2Id);
+
+    VToolCurveIntersectAxisInitData initData;
+    initData.formulaAngle = angleLine_ + p1->name() + '_' + p2->name();
+    initData.basePointId = p1Id;
+    initData.curveId = m_id;
+    initData.typeLine = TypeLineNone;
+    initData.lineColor = ColorBlack;
+    initData.name = doc->GenerateLabel(LabelType::NewLabel);
+    initData.scene = graphicsScene;
+    initData.doc = doc;
+    initData.data = &container;
+    initData.parse = Document::FullParse;
+    initData.typeCreation = Source::FromGui;
+    initData.name1 = GenerateDefSubCurveName(&container, m_id, QStringLiteral("__ls"), QStringLiteral("LSubCurve"),
+                                             initData.name);
+    initData.name2 = GenerateDefSubCurveName(&container, m_id, QStringLiteral("__rs"), QStringLiteral("RSubCurve"),
+                                             initData.name);
+
+    VToolCurveIntersectAxis::Create(initData);
 }

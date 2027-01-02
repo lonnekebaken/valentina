@@ -51,6 +51,8 @@ void VisToolParallelCurve::RefreshGeometry()
     if (!qIsInf(m_width))
     {
         VSplinePath splPath = curve->Offset(m_width);
+        const Unit unit = *GetData()->GetPatternUnit();
+        splPath = splPath.Extended(ToPixel(m_extendStart, unit), ToPixel(m_extendEnd, unit), m_extendCurved);
         splPath.SetApproximationScale(ApproximationScale());
 
         DrawPath(this, splPath.GetPath(), splPath.DirectionArrows(), LineStyle(), Qt::RoundCap);
@@ -91,4 +93,12 @@ void VisToolParallelCurve::VisualMode(quint32 id)
 void VisToolParallelCurve::SetOffsetWidth(const QString &expression)
 {
     m_width = FindLengthFromUser(expression, GetData()->DataVariables());
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+void VisToolParallelCurve::SetExtension(qreal start, qreal end, bool curved)
+{
+    m_extendStart = start;
+    m_extendEnd = end;
+    m_extendCurved = curved;
 }

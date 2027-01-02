@@ -39,6 +39,9 @@ struct VToolParallelCurveInitData : VToolAbstractCurveInitData
     quint32 originCurveId{NULL_ID}; // NOLINT(misc-non-private-member-variables-in-classes)
     QString formulaWidth{'0'};      // NOLINT(misc-non-private-member-variables-in-classes)
     QString name{};                 // NOLINT(misc-non-private-member-variables-in-classes)
+    qreal extendStart{0};           // NOLINT(misc-non-private-member-variables-in-classes)
+    qreal extendEnd{0};             // NOLINT(misc-non-private-member-variables-in-classes)
+    bool extendCurved{false};       // NOLINT(misc-non-private-member-variables-in-classes)
 };
 
 class VToolParallelCurve : public VToolAbstractOffsetCurve
@@ -67,6 +70,8 @@ public:
 
 protected slots:
     void ShowContextMenu(QGraphicsSceneContextMenuEvent *event, quint32 id = NULL_ID) override;
+    void AddExtraActions(QMenu &menu) override;
+    auto HandleExtraAction(const QAction *action) -> bool override;
 
 protected:
     void SaveDialog(QDomElement &domElement) override;
@@ -79,6 +84,13 @@ private:
     Q_DISABLE_COPY_MOVE(VToolParallelCurve) // NOLINT
 
     QString m_formulaWidth;
+    qreal m_extendStart{0};
+    qreal m_extendEnd{0};
+    bool m_extendCurved{false};
+
+    static void CreateEndPoints(quint32 curveId, VMainGraphicsScene *scene, VAbstractPattern *doc, VContainer *data);
+    void CreateCrossingPoint(quint32 p1Id, quint32 p2Id);
+    auto LatestBlockData() const -> const VContainer *;
 
     explicit VToolParallelCurve(const VToolParallelCurveInitData &initData, QGraphicsItem *parent = nullptr);
 

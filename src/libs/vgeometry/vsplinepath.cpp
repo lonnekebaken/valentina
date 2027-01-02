@@ -28,12 +28,15 @@
 
 #include "vsplinepath.h"
 
+#include <algorithm>
 #include <cmath>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPoint>
+#include <QtMath>
 
 #include "../ifc/ifcdef.h"
+#include "../vmisc/def.h"
 #include "../vmisc/defglobal.h"
 #include "../vmisc/exception/vexception.h"
 #include "vabstractcurve.h"
@@ -289,6 +292,172 @@ auto VSplinePath::Offset(qreal distance, const QString &name) const -> VSplinePa
         splPath.SetMainNameForHistory(name);
     }
 
+    splPath.SetColor(GetColor());
+    splPath.SetPenStyle(GetPenStyle());
+    splPath.SetApproximationScale(GetApproximationScale());
+    splPath.SetDerivative(true);
+    return splPath;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+namespace
+{
+struct ExtensionSegment
+{
+    QPointF p1{};
+    QPointF p2{};
+    QPointF p3{};
+    QPointF p4{};
+};
+
+// Signed angle (radians) from vector a to vector b
+auto SignedAngle(const QPointF &a, const QPointF &b) -> qreal
+{
+    return std::atan2(a.x() * b.y() - a.y() * b.x(), a.x() * b.x() + a.y() * b.y());
+}
+
+// Curvature near the end of a polyline, measured over the last few centimetres so that tiny segments of an offset
+// curve do not disturb the result. The polyline must finish at the end of interest.
+auto EndCurvature(const QVector<QPointF> &points, const QPointF &endDirection) -> qreal
+{
+    qreal total = 0;
+    for (int i = 1; i < points.size(); ++i)
+    {
+        total += QLineF(points.at(i - 1), points.at(i)).length();
+    }
+
+    const qreal sample = qMin(total / 4., ToPixel(3, Unit::Cm));
+    qreal walked = 0;
+    for (auto i = static_cast<int>(points.size()) - 1; i > 0; --i)
+    {
+        const qreal segment = QLineF(points.at(i - 1), points.at(i)).length();
+        if (segment > 0 && walked + segment >= sample)
+        {
+            const qreal middle = walked + segment / 2.;
+            return SignedAngle(points.at(i) - points.at(i - 1), endDirection) / middle;
+        }
+        walked += segment;
+    }
+    return 0;
+}
+
+// Segments that leave point "from" in direction "direction" (unit vector)
+auto ExtensionSegments(QPointF from, QPointF direction, qreal curvature, qreal length) -> QVector<ExtensionSegment>
+{
+    // Never turn more than half a circle
+    const qreal turn = qBound(-M_PI, curvature * length, M_PI);
+    const int count = qMax(1, static_cast<int>(std::ceil(std::fabs(turn) / (M_PI / 4.))));
+    const qreal step = length / count;
+    const qreal theta = turn / count;
+    const bool straight = std::fabs(theta) < 1e-6;
+    const qreal k = straight ? 0 : theta / step;
+    const qreal handle = straight ? step / 3. : 4. / 3. * std::tan(theta / 4.) / k;
+
+    QVector<ExtensionSegment> segments;
+    segments.reserve(count);
+
+    for (int i = 0; i < count; ++i)
+    {
+        const QPointF normal(-direction.y(), direction.x());
+        QPointF to = from + direction * step;
+        QPointF nextDirection = direction;
+        if (!straight)
+        {
+            to = from + direction * (std::sin(theta) / k) + normal * ((1. - std::cos(theta)) / k);
+            nextDirection = direction * std::cos(theta) + normal * std::sin(theta);
+        }
+
+        segments.append({from, from + direction * handle, to - nextDirection * handle, to});
+        from = to;
+        direction = nextDirection;
+    }
+
+    return segments;
+}
+
+// Unit vector pointing from the first candidate that differs from the end point towards the end point
+auto OutwardDirection(const QPointF &end, const QVector<QPointF> &candidates) -> QPointF
+{
+    for (const auto &candidate : candidates)
+    {
+        const QPointF vector = end - candidate;
+        const qreal length = std::hypot(vector.x(), vector.y());
+        if (length > 1e-3)
+        {
+            return vector / length;
+        }
+    }
+    return {};
+}
+} // namespace
+
+//---------------------------------------------------------------------------------------------------------------------
+auto VSplinePath::Extended(qreal startLength, qreal endLength, bool curved) const -> VSplinePath
+{
+    if (CountSubSpl() < 1 || (startLength <= 0 && endLength <= 0))
+    {
+        return *this;
+    }
+
+    QVector<VSpline> path;
+    for (qint32 i = 1; i <= CountSubSpl(); ++i)
+    {
+        path.append(GetSpline(i));
+    }
+
+    QVector<QPointF> points = GetPoints();
+
+    const VSpline first = path.constFirst();
+    const VSpline last = path.constLast();
+
+    auto ToSpline = [this](const QPointF &p1, const QPointF &p2, const QPointF &p3, const QPointF &p4) -> VSpline
+    {
+        VSpline spl(VPointF(p1), p2, p3, VPointF(p4));
+        spl.SetApproximationScale(GetApproximationScale());
+        return spl;
+    };
+
+    if (endLength > 0)
+    {
+        const QPointF end = static_cast<QPointF>(last.GetP4());
+        const QPointF direction = OutwardDirection(
+            end, {static_cast<QPointF>(last.GetP3()), static_cast<QPointF>(last.GetP2()),
+                  static_cast<QPointF>(last.GetP1())});
+        if (!direction.isNull())
+        {
+            const qreal curvature = curved ? EndCurvature(points, direction) : 0;
+            const auto segments = ExtensionSegments(end, direction, curvature, endLength);
+            for (const auto &s : segments)
+            {
+                path.append(ToSpline(s.p1, s.p2, s.p3, s.p4));
+            }
+        }
+    }
+
+    if (startLength > 0)
+    {
+        const QPointF start = static_cast<QPointF>(first.GetP1());
+        const QPointF direction = OutwardDirection(
+            start, {static_cast<QPointF>(first.GetP2()), static_cast<QPointF>(first.GetP3()),
+                    static_cast<QPointF>(first.GetP4())});
+        if (!direction.isNull())
+        {
+            std::reverse(points.begin(), points.end());
+            const qreal curvature = curved ? EndCurvature(points, direction) : 0;
+            const auto segments = ExtensionSegments(start, direction, curvature, startLength);
+            for (const auto &s : segments)
+            {
+                path.prepend(ToSpline(s.p4, s.p3, s.p2, s.p1));
+            }
+        }
+    }
+
+    if (path.size() == 1)
+    {
+        return *this;
+    }
+
+    VSplinePath splPath(path);
     splPath.SetColor(GetColor());
     splPath.SetPenStyle(GetPenStyle());
     splPath.SetApproximationScale(GetApproximationScale());

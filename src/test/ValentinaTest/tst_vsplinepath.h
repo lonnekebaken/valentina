@@ -39,6 +39,7 @@ public:
     explicit TST_VSplinePath(QObject *parent = nullptr);
 
 private slots:
+    void TestExtended();
     void TestRotation_data();
     void TestRotation();
     void TestFlip_data();

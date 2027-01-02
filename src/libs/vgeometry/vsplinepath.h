@@ -68,6 +68,12 @@ public:
     auto Offset(qreal distance, const QString &name = QString()) const -> VSplinePath override;
     auto Outline(const QVector<qreal> &distances, const QString &name = QString()) const -> VSplinePath override;
 
+    /**
+     * @brief Extended returns a copy of the path made longer at its ends. Lengths are in pixels.
+     * @param curved false - continue along the tangent, true - continue with the curvature of the end.
+     */
+    auto Extended(qreal startLength, qreal endLength, bool curved) const -> VSplinePath;
+
     auto operator[](vsizetype indx) -> VSplinePoint &;
     auto operator=(const VSplinePath &path) -> VSplinePath &;
 

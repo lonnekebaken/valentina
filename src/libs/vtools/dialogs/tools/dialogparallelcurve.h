@@ -49,6 +49,12 @@ public:
     auto GetFormulaWidth() const -> QString;
     void SetFormulaWidth(const QString &value);
 
+    auto GetExtendStart() const -> qreal;
+    auto GetExtendEnd() const -> qreal;
+    auto IsExtendCurved() const -> bool;
+    void SetExtension(qreal start, qreal end, bool curved);
+    auto IsCreateEndPoints() const -> bool;
+
     auto GetPenStyle() const -> QString;
     void SetPenStyle(const QString &value);
 

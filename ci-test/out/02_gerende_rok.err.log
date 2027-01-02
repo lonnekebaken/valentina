@@ -1,0 +1,10 @@
+CRITICAL:Error parsing file.
+
+ExceptionObjectError: Error creating or updating point of end line
+
+
+Message:     Unexpected token "AngleLine_S_VR_P_S_VR_M" found at position 0.
+Expression:  AngleLine_S_VR_P_S_VR_M 
+tag: point in line 104
+    <point angle="AngleLine_S_VR_P_S_VR_M" basePoint="25" id="2001" length="2" lineColor="black" mx="0.1" my="0.1" name="H_boor_VR" showLabel="false" type="endLine" typeLine="none"/>
+
